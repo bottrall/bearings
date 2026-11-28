@@ -12,12 +12,18 @@
   <body>
     <header class="mast">
   <a class="brand" href="/">bearings</a>
-  <span class="ver">0.3.0</span>
+  <span class="ver">0.4.0</span>
   <nav class="links" aria-label="Site">
     <a href="/llms.txt">llms.txt</a>
     <a href="https://github.com/bottrall/bearings">GitHub</a>
   </nav>
+  <search class="search" data-index="/search.json" hidden>
+    <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false">
+    <p class="search-status" role="status"></p>
+    <ul class="search-results plain-list" hidden></ul>
+  </search>
 </header>
+<script type="module" src="/search.js"></script>
 
     <main class="land">
       <section class="hero">

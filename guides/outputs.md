@@ -73,7 +73,7 @@ It is a JSON array with an entry for each section of each page, in reading order
 | `text`    | The section's text, with the markup removed and the whitespace collapsed. Code blocks are included. |
 | `url`     | The section's URL, with the heading's `id` as its fragment; the page's URL for the text before it.  |
 
-Any heading, of any level, starts a new section. The layout is given the index's path as `search_index_url`.
+Any heading, of any level, starts a new section. Every template is given the index's path as `search_index_url`; bearings' own site's [search.js](https://github.com/bottrall/bearings/blob/main/docs-site/search.js) is one search box that reads it.
 
 ## sitemap.xml and robots.txt
 

@@ -313,13 +313,14 @@ A template is Ruby, so a mistake in one raises when it runs. `rake docs:serve` p
 
 ## What every template gets
 
-| Name      | What it is                                                                                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `site`    | The manifest's `site` block: `site.name`, `site.summary`, `site.url`, `site.repo`, `site.version` (the version file's path) and `site.namespaces`. A key the manifest leaves out is `nil`, or an empty list for `namespaces`. |
-| `version` | The version read from the file `site.version` names, such as `'1.2.0'`, or `nil` without one.                     |
-| `groups`  | The groups, in manifest order. Each has a `label`, its `pages` in order, and `extras`.                            |
-| `pages`   | Every page, in reading order.                                                                                     |
-| `render`  | Renders a [partial](#partials): `render.call('masthead')` is the HTML of `_masthead.html.erb`.                    |
+| Name               | What it is                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `site`             | The manifest's `site` block: `site.name`, `site.summary`, `site.url`, `site.repo`, `site.version` (the version file's path) and `site.namespaces`. A key the manifest leaves out is `nil`, or an empty list for `namespaces`. |
+| `version`          | The version read from the file `site.version` names, such as `'1.2.0'`, or `nil` without one.                     |
+| `groups`           | The groups, in manifest order. Each has a `label`, its `pages` in order, and `extras`.                            |
+| `pages`            | Every page, in reading order.                                                                                     |
+| `render`           | Renders a [partial](#partials): `render.call('masthead')` is the HTML of `_masthead.html.erb`.                    |
+| `search_index_url` | `/search.json`, the [search index](/guides/outputs.md#searchjson), for a site that offers search.                         |
 
 ## What the layout gets as well
 
@@ -330,7 +331,6 @@ A template is Ruby, so a mistake in one raises when it runs. `rake docs:serve` p
 | `toc`              | One `{ id:, title: }` hash for each `##` heading in the body, in order. The title is the heading's HTML with its tags removed. |
 | `prev_page`        | The page before this one in reading order, or `nil` on the first.                                         |
 | `next_page`        | The page after this one, or `nil` on the last.                                                            |
-| `search_index_url` | `/search.json`, the [search index](/guides/outputs.md#searchjson), for a layout that offers search.               |
 
 ## A page
 
@@ -366,11 +366,11 @@ The body holds only structure, class names and a code block's `data-language`. H
 
 ## The landing page
 
-`index.html.erb` becomes `/index.html`. It gets `site`, `version`, `groups`, `pages` and `render`, but no `page` or `body`: it is not a guide. A landing page usually says what the project is and lists the guides with their descriptions.
+`index.html.erb` becomes `/index.html`. It gets `site`, `version`, `groups`, `pages`, `render` and `search_index_url`, but no `page` or `body`: it is not a guide. A landing page usually says what the project is and lists the guides with their descriptions.
 
 ## The 404 page
 
-`404.html.erb` becomes `/404.html`: `rake docs:serve` answers a path the site doesn't have with it, and GitHub Pages does the same. Like the landing page, it gets `site`, `version`, `groups`, `pages` and `render`, so it can show the version and list the guides. It is shown at whatever address was asked for, so start its links with `/`.
+`404.html.erb` becomes `/404.html`: `rake docs:serve` answers a path the site doesn't have with it, and GitHub Pages does the same. Like the landing page, it gets `site`, `version`, `groups`, `pages`, `render` and `search_index_url`, so it can show the version and list the guides. It is shown at whatever address was asked for, so start its links with `/`.
 
 The template is optional. A 404 page that needs none of those values can be a plain `404.html`, copied like the other files beside the templates. A site with both would write `/404.html` twice, so the build reports an [`output` problem](/guides/checks.md#problems-in-every-build).
 
@@ -401,7 +401,7 @@ Every other file in the manifest's folder, in any subfolder, except partials and
 
 ## bearings' own layout
 
-bearings builds its own site from these guides, with a layout written only against what this guide describes: [layout.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/layout.html.erb), [index.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/index.html.erb), the partials they share, [_head.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/_head.html.erb) and [_masthead.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/_masthead.html.erb), [site.css](https://github.com/bottrall/bearings/blob/main/docs-site/site.css) and [404.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/404.html.erb). It is not a theme, and the gem does not ship it: copy what is useful.
+bearings builds its own site from these guides, with a layout written only against what this guide describes: [layout.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/layout.html.erb), [index.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/index.html.erb), the partials they share, [_head.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/_head.html.erb) and [_masthead.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/_masthead.html.erb), the masthead's search box script, [search.js](https://github.com/bottrall/bearings/blob/main/docs-site/search.js), [site.css](https://github.com/bottrall/bearings/blob/main/docs-site/site.css) and [404.html.erb](https://github.com/bottrall/bearings/blob/main/docs-site/404.html.erb). It is not a theme, and the gem does not ship it: copy what is useful.
 
 # Diagrams and images
 
@@ -556,7 +556,7 @@ It is a JSON array with an entry for each section of each page, in reading order
 | `text`    | The section's text, with the markup removed and the whitespace collapsed. Code blocks are included. |
 | `url`     | The section's URL, with the heading's `id` as its fragment; the page's URL for the text before it.  |
 
-Any heading, of any level, starts a new section. The layout is given the index's path as `search_index_url`.
+Any heading, of any level, starts a new section. Every template is given the index's path as `search_index_url`; bearings' own site's [search.js](https://github.com/bottrall/bearings/blob/main/docs-site/search.js) is one search box that reads it.
 
 ## sitemap.xml and robots.txt
 
