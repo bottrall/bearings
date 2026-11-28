@@ -1,3 +1,8 @@
 # frozen_string_literal: true
 
-Bearings::OutputFile = Data.define(:path, :content)
+module Bearings
+  OutputFile = Data.define(
+    :path, #: String
+    :content #: String | Pathname
+  )
+end

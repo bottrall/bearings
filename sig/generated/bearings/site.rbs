@@ -1,8 +1,41 @@
 # Generated from lib/bearings/site.rb with RBS::Inline
 
-# Reopened because rbs-inline reads nothing in a block given to `Data.define` on a compact constant.
 class Bearings::Site
+  class Group < Data
+    attr_reader label(): String
+
+    attr_reader pages(): Array[Bearings::Site::Page]
+
+    attr_reader extras(): Hash[String, untyped]
+
+    def self.new: (String label, Array[Bearings::Site::Page] pages, Hash[String, untyped] extras) -> instance
+                | (label: String, pages: Array[Bearings::Site::Page], extras: Hash[String, untyped]) -> instance
+
+    def self.members: () -> [ :label, :pages, :extras ]
+
+    def members: () -> [ :label, :pages, :extras ]
+  end
+
   ASSIGNED_VERSION: Regexp
+
+  # @dynamic details
+  attr_reader details: Bearings::Manifest::Site
+
+  # @dynamic version
+  attr_reader version: String?
+
+  # @dynamic groups
+  attr_reader groups: Array[Bearings::Site::Group]
+
+  # @dynamic pages
+  attr_reader pages: Array[Bearings::Site::Page]
+
+  # @rbs details: Bearings::Manifest::Site
+  # @rbs version: String?
+  # @rbs groups: Array[Bearings::Site::Group]
+  # @rbs pages: Array[Bearings::Site::Page]
+  # @rbs return: void
+  def initialize: (details: Bearings::Manifest::Site, version: String?, groups: Array[Bearings::Site::Group], pages: Array[Bearings::Site::Page]) -> void
 
   # @rbs manifest: Bearings::Manifest
   # @rbs files: Hash[String, String]
@@ -19,14 +52,24 @@ class Bearings::Site
   # @rbs return: Hash[String, String]
   private def self.chapter_numbers: (Array[String] sources) -> Hash[String, String]
 
+  # @rbs source: String
+  # @rbs files: Hash[String, String]
+  # @rbs markdown: Bearings::_Markdown
+  # @rbs return: Bearings::Document | Bearings::Problem
+  private def self.document: (String source, Hash[String, String] files, Bearings::_Markdown markdown) -> (Bearings::Document | Bearings::Problem)
+
+  # @rbs slugs: Array[String]
+  # @rbs return: Hash[String, [String?, String?]]
+  private def self.adjacent: (Array[String] slugs) -> Hash[String, [ String?, String? ]]
+
   # @rbs entry: Bearings::Manifest::Page
   # @rbs label: String
   # @rbs num: String
   # @rbs site: Bearings::Manifest::Site
-  # @rbs files: Hash[String, String]
-  # @rbs markdown: Bearings::_Markdown
-  # @rbs return: Bearings::Site::Page | Bearings::Problem
-  private def self.page: (Bearings::Manifest::Page entry, String label, String num, Bearings::Manifest::Site site, Hash[String, String] files, Bearings::_Markdown markdown) -> (Bearings::Site::Page | Bearings::Problem)
+  # @rbs document: Bearings::Document
+  # @rbs neighbours: [String?, String?]
+  # @rbs return: Bearings::Site::Page
+  private def self.page: (Bearings::Manifest::Page entry, String label, String num, Bearings::Manifest::Site site, Bearings::Document document, [ String?, String? ] neighbours) -> Bearings::Site::Page
 
   # @rbs source: String
   # @rbs return: Bearings::Problem
@@ -36,10 +79,6 @@ class Bearings::Site
   # @rbs path: String
   # @rbs return: String?
   private def self.under: (String? base, String path) -> String?
-
-  # @rbs pages: Array[Bearings::Site::Page]
-  # @rbs return: Array[Bearings::Site::Page]
-  private def self.linked: (Array[Bearings::Site::Page] pages) -> Array[Bearings::Site::Page]
 
   # @rbs listed: Array[Bearings::Manifest::Group]
   # @rbs pages: Array[Bearings::Site::Page]

@@ -21,7 +21,7 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 ## Layout
 
 - `lib/bearings.rb` is the entry point: it sets up Zeitwerk, which loads everything under `lib/bearings/`, so a file's path must match its constant's name (`lib/bearings/report.rb` is `Bearings::Report`). Never `require` a file in `lib/`.
-- Namespaces are compact (`module Bearings::Report`), except `lib/bearings/version.rb`, which the gemspec loads before anything else and the entry point `require_relative`s.
+- Namespaces are compact (`module Bearings::Report`), except `lib/bearings/version.rb`, which the gemspec loads before anything else and the entry point `require_relative`s, and `module Bearings` itself where it holds a record owned by `Bearings` (the Records rule puts a record in its owner's body).
 - `test/` mirrors `lib/`: `test/bearings/report_test.rb` tests `lib/bearings/report.rb`. Fixtures go in `test/fixtures/<topic>/`.
 - `sig/generated/` holds the signatures `bin/generate` writes from `lib/`'s inline annotations, `sig/manual/` the hand-written ones, mirroring `lib/`, and `sig/_private/` stubs for gaps in other gems' signatures.
 - `docs/` holds bearings' own guides and `docs-site/` builds them with bearings: its manifest, and an example layout, landing page and stylesheet the gem never ships.
@@ -30,7 +30,7 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 ## Releasing
 
 - release-please keeps a release PR open that bumps `VERSION` in `lib/bearings/version.rb` and `Gemfile.lock`, and writes the `CHANGELOG.md` section, from the PR titles merged since the last release. Never edit the version or `CHANGELOG.md` by hand.
-- Merging the release PR tags the release, and `.github/workflows/release.yml` runs `bin/ci`, then publishes the gem to RubyGems with trusted publishing from the `release` environment. It then calls `.github/workflows/docs.yml`, which deploys `_site/` to the `gh-pages` branch; run that workflow by hand to redeploy between releases.
+- Merging the release PR tags the release, and `.github/workflows/release.yml` builds the gem in an unprivileged job, then publishes that file to RubyGems with trusted publishing from the `release` environment. It then calls `.github/workflows/docs.yml`, which deploys `_site/` to the `gh-pages` branch; run that workflow by hand to redeploy between releases.
 
 ## Code style
 
@@ -62,9 +62,10 @@ Don't construct or reach for collaborators inside a function or class — accept
 ## Ruby typing
 
 - Steep runs `D::Ruby.all_error`: every diagnostic is an error. Fix the annotation or the code; never disable a diagnostic in the Steepfile. The only escape is a targeted inline suppression with a comment saying why.
-- Annotate every method in `lib/` with rbs-inline doc style: one `# @rbs name: Type` per param plus `# @rbs return: Type`, never the one-line method-type or `#:` method form. Constants and `attr_reader`s rbs-inline can't infer take a trailing `#: Type` on the same line; one on the line above is ignored.
+- Annotate every method in `lib/` with rbs-inline doc style: one `# @rbs name: Type` per param plus `# @rbs return: Type`, never the one-line method-type or `#:` method form. The exceptions take the whole-method form: a generic method (`# @rbs [T] (T value) -> Array[T]`), which the per-parameter tags can't express, and a method with a parameter whose name starts with `_` (`# @rbs (String _prompt) -> void`), since rbs-inline ignores a `# @rbs _prompt:` tag and leaves the parameter untyped. Constants and `attr_reader`s rbs-inline can't infer take a trailing `#: Type` on the same line; one on the line above is ignored.
 - An `attr_reader`/`attr_writer` needs a `# @dynamic name` line directly above it, or Steep reports `MethodDefinitionMissing`.
 - Declare an interface only when different objects satisfy it — two or more implementers, or a contract a consumer implements — or when a boundary forbids naming the one class. When only one class is ever passed, annotate that class; a test fake is not a second implementer.
+- A record with fields and no behaviour is a `Data.define` when its fields don't change after it's built. Assign it to a bare constant inside its owner's body (`module Shop::Orders; Line = Data.define(...)`), each member with a trailing `#: Type` on its line: rbs-inline emits no signature for the compact `Owner::Name = Data.define(...)` form. Once it needs a method, a default or a field that changes, it's a class with typed accessors and a typed `initialize`, frozen when nothing changes: Steep can't see methods defined in a `Data.define` block, and `Data` has no keyword defaults. Mutation is fine where it fits, just never in a `Struct`: rbs-inline marks every `Struct.new` argument optional while typing each member as non-nil, so Steep accepts `Point.new(1).y + 1`, which raises at runtime.
 - `sig/generated/` is written by `bin/generate` from the inline annotations: never hand-edit it, and commit it with the `lib/` change that moved it.
 - `sig/manual/` mirrors `lib/` for hand-written signatures rbs-inline can't generate: interfaces, and the `extend self` re-declaration every `extend self` module needs (rbs-inline drops `extend self`). A type alias may instead be declared inline with `# @rbs!` beside the code that uses it.
 - `sig/_private/` holds stubs for gaps in stdlib and third-party signatures, one file per gem or library (`open3.rbs`). Check the gem's own RBS and gem_rbs_collection before writing one, and delete the stub once real signatures exist. RBS skips `_`-prefixed directories in library mode, so the stubs never reach projects that install this one.

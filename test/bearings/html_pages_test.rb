@@ -86,12 +86,19 @@ describe Bearings::HtmlPages do
   end
 
   def renderer(result = nil)
-    Struct.new(:result, :requested) do
+    Class.new do
+      attr_reader :requested
+
+      def initialize(result)
+        @result = result
+        @requested = []
+      end
+
       def render(source)
         requested << source
-        result || "<svg>#{source}</svg>"
+        @result || "<svg>#{source}</svg>"
       end
-    end.new(result, [])
+    end.new(result)
   end
 
   def failing_renderer = renderer(Bearings::HtmlPages::DiagramFailure.new(reason: 'Parse error on line 2'))

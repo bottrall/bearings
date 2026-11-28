@@ -4,12 +4,19 @@ require 'test_helper'
 
 describe Bearings::Checks::ExternalLinks do
   def http(results = {})
-    Struct.new(:results, :requested) do
+    Class.new do
+      attr_reader :requested
+
+      def initialize(results)
+        @results = results
+        @requested = []
+      end
+
       def status(url)
         requested << url
-        results.fetch(url, 200)
+        @results.fetch(url, 200)
       end
-    end.new(results, [])
+    end.new(results)
   end
 
   def page(source_path, *hrefs)

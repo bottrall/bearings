@@ -1,2 +1,14 @@
 # Generated from lib/bearings/html_pages/diagram_failure.rb with RBS::Inline
 
+module Bearings::HtmlPages
+  class DiagramFailure < Data
+    attr_reader reason(): String
+
+    def self.new: (String reason) -> instance
+                | (reason: String) -> instance
+
+    def self.members: () -> [ :reason ]
+
+    def members: () -> [ :reason ]
+  end
+end

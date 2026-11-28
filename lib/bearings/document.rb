@@ -1,9 +1,51 @@
 # frozen_string_literal: true
 
-Bearings::Document = Data.define(:title, :headings, :links, :code_blocks, :code_spans, :images, :diagrams, :body)
-Bearings::Document::Heading = Data.define(:level, :id, :line)
-Bearings::Document::Link = Data.define(:href, :line)
-Bearings::Document::CodeBlock = Data.define(:language, :code, :line)
-Bearings::Document::CodeSpan = Data.define(:code, :line)
-Bearings::Document::Image = Data.define(:src, :alt, :line)
-Bearings::Document::Diagram = Data.define(:code, :line)
+module Bearings
+  Document = Data.define(
+    :title, #: String
+    :headings, #: Array[Bearings::Document::Heading]
+    :links, #: Array[Bearings::Document::Link]
+    :code_blocks, #: Array[Bearings::Document::CodeBlock]
+    :code_spans, #: Array[Bearings::Document::CodeSpan]
+    :images, #: Array[Bearings::Document::Image]
+    :diagrams, #: Array[Bearings::Document::Diagram]
+    :body #: String
+  )
+end
+
+# Steep expects this reopening to define the members `Data.define` gave Bearings::Document.
+# rubocop:disable-next Style/OneClassPerFile -- the record and its nested records share one constant
+class Bearings::Document # steep:ignore MethodDefinitionMissing
+  Heading = Data.define(
+    :level, #: Integer
+    :id, #: String
+    :line #: Integer
+  )
+
+  Link = Data.define(
+    :href, #: String
+    :line #: Integer
+  )
+
+  CodeBlock = Data.define(
+    :language, #: String?
+    :code, #: String
+    :line #: Integer
+  )
+
+  CodeSpan = Data.define(
+    :code, #: String
+    :line #: Integer
+  )
+
+  Image = Data.define(
+    :src, #: String
+    :alt, #: String?
+    :line #: Integer
+  )
+
+  Diagram = Data.define(
+    :code, #: String
+    :line #: Integer
+  )
+end

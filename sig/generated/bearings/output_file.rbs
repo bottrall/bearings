@@ -1,2 +1,16 @@
 # Generated from lib/bearings/output_file.rb with RBS::Inline
 
+module Bearings
+  class OutputFile < Data
+    attr_reader path(): String
+
+    attr_reader content(): String | Pathname
+
+    def self.new: (String path, String | Pathname content) -> instance
+                | (path: String, content: String | Pathname) -> instance
+
+    def self.members: () -> [ :path, :content ]
+
+    def members: () -> [ :path, :content ]
+  end
+end
