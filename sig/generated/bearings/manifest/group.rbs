@@ -1,0 +1,19 @@
+# Generated from lib/bearings/manifest/group.rb with RBS::Inline
+
+class Bearings::Manifest
+  # steep:ignore MethodDefinitionMissing
+  class Group < Data
+    attr_reader label(): String
+
+    attr_reader pages(): Array[Bearings::Manifest::Page]
+
+    attr_reader extras(): Hash[String, untyped]
+
+    def self.new: (String label, Array[Bearings::Manifest::Page] pages, Hash[String, untyped] extras) -> instance
+                | (label: String, pages: Array[Bearings::Manifest::Page], extras: Hash[String, untyped]) -> instance
+
+    def self.members: () -> [ :label, :pages, :extras ]
+
+    def members: () -> [ :label, :pages, :extras ]
+  end
+end

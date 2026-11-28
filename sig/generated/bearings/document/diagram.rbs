@@ -1,0 +1,17 @@
+# Generated from lib/bearings/document/diagram.rb with RBS::Inline
+
+class Bearings::Document
+  # steep:ignore MethodDefinitionMissing
+  class Diagram < Data
+    attr_reader code(): String
+
+    attr_reader line(): Integer
+
+    def self.new: (String code, Integer line) -> instance
+                | (code: String, line: Integer) -> instance
+
+    def self.members: () -> [ :code, :line ]
+
+    def members: () -> [ :code, :line ]
+  end
+end

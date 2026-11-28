@@ -1,0 +1,17 @@
+# Generated from lib/bearings/document/link.rb with RBS::Inline
+
+class Bearings::Document
+  # steep:ignore MethodDefinitionMissing
+  class Link < Data
+    attr_reader href(): String
+
+    attr_reader line(): Integer
+
+    def self.new: (String href, Integer line) -> instance
+                | (href: String, line: Integer) -> instance
+
+    def self.members: () -> [ :href, :line ]
+
+    def members: () -> [ :href, :line ]
+  end
+end

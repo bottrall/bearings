@@ -1,0 +1,19 @@
+# Generated from lib/bearings/manifest/redirect.rb with RBS::Inline
+
+class Bearings::Manifest
+  # steep:ignore MethodDefinitionMissing
+  class Redirect < Data
+    attr_reader from(): String
+
+    attr_reader to(): String
+
+    attr_reader line(): Integer
+
+    def self.new: (String from, String to, Integer line) -> instance
+                | (from: String, to: String, line: Integer) -> instance
+
+    def self.members: () -> [ :from, :to, :line ]
+
+    def members: () -> [ :from, :to, :line ]
+  end
+end
