@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/bottrall/bearings/compare/v0.3.0...v0.4.0) (2026-11-28)
+
+
+### Features
+
+* give every template search_index_url; add docs-site search ([#75](https://github.com/bottrall/bearings/issues/75)) ([a1d2a0f](https://github.com/bottrall/bearings/commit/a1d2a0f3039837ceece0f231db6e78f8945a2e71))
+
 ## [0.3.0](https://github.com/bottrall/bearings/compare/v0.2.0...v0.3.0) (2026-11-28)
 
 
