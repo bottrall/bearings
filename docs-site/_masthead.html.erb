@@ -5,4 +5,10 @@
     <a href="/llms.txt">llms.txt</a>
     <a href="<%= site.repo %>">GitHub</a>
   </nav>
+  <search class="search" data-index="<%= search_index_url %>" hidden>
+    <input type="search" aria-label="Search the guides" placeholder="Search the guides" autocomplete="off" spellcheck="false">
+    <p class="search-status" role="status"></p>
+    <ul class="search-results plain-list" hidden></ul>
+  </search>
 </header>
+<script type="module" src="/search.js"></script>

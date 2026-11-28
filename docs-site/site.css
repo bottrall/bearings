@@ -165,6 +165,97 @@ pre {
   font-size: 0.95rem;
 }
 
+.search {
+  position: relative;
+  flex: 0 1 16rem;
+}
+
+.search input {
+  width: 100%;
+  padding: 0.3rem 0.6rem;
+  border: 1px solid var(--rule);
+  appearance: none;
+  background: var(--wash);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+.search input::placeholder {
+  color: var(--muted);
+}
+
+.search-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.search-results {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  z-index: 2;
+  width: min(34rem, 100vw - 3rem);
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid var(--ink);
+  background: var(--paper);
+  font-family: var(--font-body);
+  line-height: 1.4;
+}
+
+.search-results li + li {
+  border-top: 1px solid var(--rule);
+}
+
+.search-none,
+.search-results a {
+  display: block;
+  padding: 0.55rem 0.8rem;
+}
+
+.search-none {
+  color: var(--muted);
+}
+
+.search-results a {
+  color: var(--ink);
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.search-results :is(small, b, span) {
+  display: block;
+}
+
+.search-results small {
+  color: var(--muted);
+  font-family: var(--font-code);
+  font-size: 0.75rem;
+}
+
+.search-results b {
+  color: var(--link);
+}
+
+.search-results span {
+  margin-top: 0.15rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.search-results a:focus-visible {
+  background: var(--hl);
+}
+
+.search-results a:is(:hover, :focus-visible) > * {
+  color: var(--on-hl);
+}
+
 .cap,
 .file {
   padding-bottom: 0.45rem;
@@ -875,6 +966,12 @@ a:hover {
 
   .guides span {
     grid-column: 1 / -1;
+  }
+}
+
+@media (width <= 40rem) {
+  .search {
+    flex-basis: 100%;
   }
 }
 
