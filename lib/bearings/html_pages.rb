@@ -64,7 +64,13 @@ module Bearings::HtmlPages
   # @rbs site: Bearings::Site
   # @rbs return: Hash[Symbol, untyped]
   def shared(site)
-    { groups: site.groups, pages: site.pages, version: site.version, site: site.details }
+    {
+      groups: site.groups,
+      pages: site.pages,
+      version: site.version,
+      site: site.details,
+      search_index_url: Bearings::SearchIndex::URL
+    }
   end
 
   # @rbs site: Bearings::Site
@@ -91,8 +97,7 @@ module Bearings::HtmlPages
       body:,
       toc: toc(body),
       prev_page: neighbour(page.previous_slug, by_slug),
-      next_page: neighbour(page.next_slug, by_slug),
-      search_index_url: Bearings::SearchIndex::URL
+      next_page: neighbour(page.next_slug, by_slug)
     }
   end
 

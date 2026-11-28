@@ -185,6 +185,10 @@ describe Bearings::HtmlPages do
       )
     end
 
+    it 'gives the landing page the URL of the search index' do
+      assert_equal Bearings::SearchIndex::URL, landing('<%= search_index_url %>')
+    end
+
     it 'raises when a template renders a partial that is not there' do
       assert_raises(KeyError) { landing('<%= render.call("nope") %>') }
     end
@@ -243,6 +247,10 @@ describe Bearings::HtmlPages do
       )
     end
 
+    it 'gives the 404 page the URL of the search index' do
+      assert_equal Bearings::SearchIndex::URL, not_found('<%= search_index_url %>')
+    end
+
     it "renders a partial for the 404 page with the 404 page's values" do
       assert_equal 'Bearings',
                    not_found('<%= render.call("mast") %>', partials: { '_mast.html.erb' => '<%= site.name %>' })
@@ -265,6 +273,10 @@ describe Bearings::HtmlPages do
         'Bearings|A themeless docs engine|https://bearings.example|https://github.com/bottrall/bearings',
         guide('start', '<%= [site.name, site.summary, site.url, site.repo].join("|") %>')
       )
+    end
+
+    it 'gives each page the URL of the search index' do
+      assert_equal Bearings::SearchIndex::URL, guide('start', '<%= search_index_url %>')
     end
 
     it 'gives each page its own page' do
@@ -336,10 +348,6 @@ describe Bearings::HtmlPages do
 
     it 'gives a page the page after it' do
       assert_equal 'reference/manifest', guide('install', '<%= next_page&.slug %>')
-    end
-
-    it 'gives each page the URL of the search index' do
-      assert_equal Bearings::SearchIndex::URL, guide('start', '<%= search_index_url %>')
     end
 
     it "renders a partial for a page with the page's values" do
