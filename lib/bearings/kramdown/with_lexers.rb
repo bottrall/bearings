@@ -7,6 +7,7 @@ class Bearings::Kramdown::WithLexers
   # @rbs return: void
   def initialize(lexers:)
     @lexers = lexers
+    freeze
   end
 
   # @rbs source: String
