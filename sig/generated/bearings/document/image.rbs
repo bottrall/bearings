@@ -1,19 +1,2 @@
 # Generated from lib/bearings/document/image.rb with RBS::Inline
 
-class Bearings::Document
-  # steep:ignore MethodDefinitionMissing
-  class Image < Data
-    attr_reader src(): String
-
-    attr_reader alt(): String?
-
-    attr_reader line(): Integer
-
-    def self.new: (String src, String? alt, Integer line) -> instance
-                | (src: String, alt: String?, line: Integer) -> instance
-
-    def self.members: () -> [ :src, :alt, :line ]
-
-    def members: () -> [ :src, :alt, :line ]
-  end
-end

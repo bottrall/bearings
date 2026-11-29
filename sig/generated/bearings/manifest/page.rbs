@@ -1,23 +1,2 @@
 # Generated from lib/bearings/manifest/page.rb with RBS::Inline
 
-class Bearings::Manifest
-  # steep:ignore MethodDefinitionMissing
-  class Page < Data
-    attr_reader source(): String
-
-    attr_reader slug(): String
-
-    attr_reader description(): String?
-
-    attr_reader featured(): bool
-
-    attr_reader extras(): Hash[String, untyped]
-
-    def self.new: (String source, String slug, String? description, bool featured, Hash[String, untyped] extras) -> instance
-                | (source: String, slug: String, description: String?, featured: bool, extras: Hash[String, untyped]) -> instance
-
-    def self.members: () -> [ :source, :slug, :description, :featured, :extras ]
-
-    def members: () -> [ :source, :slug, :description, :featured, :extras ]
-  end
-end

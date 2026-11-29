@@ -1,19 +1,2 @@
 # Generated from lib/bearings/document/heading.rb with RBS::Inline
 
-class Bearings::Document
-  # steep:ignore MethodDefinitionMissing
-  class Heading < Data
-    attr_reader level(): Integer
-
-    attr_reader id(): String
-
-    attr_reader line(): Integer
-
-    def self.new: (Integer level, String id, Integer line) -> instance
-                | (level: Integer, id: String, line: Integer) -> instance
-
-    def self.members: () -> [ :level, :id, :line ]
-
-    def members: () -> [ :level, :id, :line ]
-  end
-end

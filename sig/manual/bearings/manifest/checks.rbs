@@ -1,0 +1,10 @@
+class Bearings::Manifest::Checks < Data
+  attr_reader image_limit_kb: Integer
+
+  def self.new: (Integer image_limit_kb) -> instance
+              | (image_limit_kb: Integer) -> instance
+
+  def self.members: () -> [ :image_limit_kb ]
+
+  def members: () -> [ :image_limit_kb ]
+end

@@ -1,19 +1,2 @@
 # Generated from lib/bearings/document/code_block.rb with RBS::Inline
 
-class Bearings::Document
-  # steep:ignore MethodDefinitionMissing
-  class CodeBlock < Data
-    attr_reader language(): String?
-
-    attr_reader code(): String
-
-    attr_reader line(): Integer
-
-    def self.new: (String? language, String code, Integer line) -> instance
-                | (language: String?, code: String, line: Integer) -> instance
-
-    def self.members: () -> [ :language, :code, :line ]
-
-    def members: () -> [ :language, :code, :line ]
-  end
-end

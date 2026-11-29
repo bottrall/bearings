@@ -1,0 +1,12 @@
+class Bearings::Document::Link < Data
+  attr_reader href: String
+
+  attr_reader line: Integer
+
+  def self.new: (String href, Integer line) -> instance
+              | (href: String, line: Integer) -> instance
+
+  def self.members: () -> [ :href, :line ]
+
+  def members: () -> [ :href, :line ]
+end
