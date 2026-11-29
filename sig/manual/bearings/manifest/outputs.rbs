@@ -1,3 +1,4 @@
+# rbs-inline reads `Data.define` only when assigned to a bare constant, not to the compact `Bearings::Manifest::Outputs`.
 class Bearings::Manifest::Outputs < Data
   attr_reader llms_full: bool
 

@@ -1,3 +1,4 @@
+# rbs-inline reads `Data.define` only when assigned to a bare constant, not to the compact `Bearings::Manifest::Group`.
 class Bearings::Manifest::Group < Data
   attr_reader label: String
 

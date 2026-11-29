@@ -1,12 +1,6 @@
 # frozen_string_literal: true
 
 class Bearings::Site
-  Group = Data.define(
-    :label, #: String
-    :pages, #: Array[Bearings::Site::Page]
-    :extras #: Hash[String, untyped]
-  )
-
   ASSIGNED_VERSION = /\bVERSION\s*=\s*['"]([^'"]+)['"]/ #: Regexp
 
   # @dynamic details

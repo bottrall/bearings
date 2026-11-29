@@ -1,14 +1,9 @@
 # frozen_string_literal: true
 
-module Bearings
-  Document = Data.define(
-    :title, #: String
-    :headings, #: Array[Bearings::Document::Heading]
-    :links, #: Array[Bearings::Document::Link]
-    :code_blocks, #: Array[Bearings::Document::CodeBlock]
-    :code_spans, #: Array[Bearings::Document::CodeSpan]
-    :images, #: Array[Bearings::Document::Image]
-    :diagrams, #: Array[Bearings::Document::Diagram]
-    :body #: String
-  )
-end
+Bearings::Document = Data.define(:title, :headings, :links, :code_blocks, :code_spans, :images, :diagrams, :body)
+Bearings::Document::Heading = Data.define(:level, :id, :line)
+Bearings::Document::Link = Data.define(:href, :line)
+Bearings::Document::CodeBlock = Data.define(:language, :code, :line)
+Bearings::Document::CodeSpan = Data.define(:code, :line)
+Bearings::Document::Image = Data.define(:src, :alt, :line)
+Bearings::Document::Diagram = Data.define(:code, :line)

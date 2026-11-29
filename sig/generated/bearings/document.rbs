@@ -1,28 +1,2 @@
 # Generated from lib/bearings/document.rb with RBS::Inline
 
-module Bearings
-  class Document < Data
-    attr_reader title(): String
-
-    attr_reader headings(): Array[Bearings::Document::Heading]
-
-    attr_reader links(): Array[Bearings::Document::Link]
-
-    attr_reader code_blocks(): Array[Bearings::Document::CodeBlock]
-
-    attr_reader code_spans(): Array[Bearings::Document::CodeSpan]
-
-    attr_reader images(): Array[Bearings::Document::Image]
-
-    attr_reader diagrams(): Array[Bearings::Document::Diagram]
-
-    attr_reader body(): String
-
-    def self.new: (String title, Array[Bearings::Document::Heading] headings, Array[Bearings::Document::Link] links, Array[Bearings::Document::CodeBlock] code_blocks, Array[Bearings::Document::CodeSpan] code_spans, Array[Bearings::Document::Image] images, Array[Bearings::Document::Diagram] diagrams, String body) -> instance
-                | (title: String, headings: Array[Bearings::Document::Heading], links: Array[Bearings::Document::Link], code_blocks: Array[Bearings::Document::CodeBlock], code_spans: Array[Bearings::Document::CodeSpan], images: Array[Bearings::Document::Image], diagrams: Array[Bearings::Document::Diagram], body: String) -> instance
-
-    def self.members: () -> [ :title, :headings, :links, :code_blocks, :code_spans, :images, :diagrams, :body ]
-
-    def members: () -> [ :title, :headings, :links, :code_blocks, :code_spans, :images, :diagrams, :body ]
-  end
-end
