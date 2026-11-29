@@ -1,2 +1,16 @@
 # Generated from lib/bearings/checks/external_links/failure.rb with RBS::Inline
 
+module Bearings::Checks::ExternalLinks
+  class Failure < Data
+    attr_reader reason(): String
+
+    attr_reader timed_out(): bool
+
+    def self.new: (String reason, bool timed_out) -> instance
+                | (reason: String, timed_out: bool) -> instance
+
+    def self.members: () -> [ :reason, :timed_out ]
+
+    def members: () -> [ :reason, :timed_out ]
+  end
+end

@@ -18,7 +18,7 @@ describe Bearings::Site do
 
   def markdown
     documents = %w[Start Install Manifest Layout].to_h { |title| ["# #{title}\n", document(title)] }
-    Struct.new(:documents) { def document(source) = documents[source] }.new(documents)
+    Class.new { define_method(:document) { |source| documents[source] } }.new
   end
 
   def files
@@ -170,7 +170,9 @@ describe Bearings::Site do
           document: document('Start'),
           extras: { 'badge' => 'new' }
         },
-        pages.first.to_h.slice(:title, :slug, :description, :group_label, :featured, :source_path, :document, :extras)
+        %i[title slug description group_label featured source_path document extras].to_h do |field|
+          [field, pages.first.public_send(field)]
+        end
       )
     end
 
@@ -245,7 +247,9 @@ describe Bearings::Site do
     end
 
     it 'gives a group the same pages the site lists' do
-      assert_equal pages, site.groups.flat_map(&:pages)
+      built = site
+
+      assert_equal built.pages, built.groups.flat_map(&:pages)
     end
 
     it 'keeps a group whose pages are all left out' do

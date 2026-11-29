@@ -1,3 +1,8 @@
 # frozen_string_literal: true
 
-Bearings::Checks::ExternalLinks::Failure = Data.define(:reason, :timed_out)
+module Bearings::Checks::ExternalLinks
+  Failure = Data.define(
+    :reason, #: String
+    :timed_out #: bool
+  )
+end

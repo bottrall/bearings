@@ -59,7 +59,7 @@ A template is Ruby, so a mistake in one raises when it runs. `rake docs:serve` p
 | `extras`        | The page's other keys from the manifest, as a hash with string keys.                               |
 | `diagrams?`     | Whether the guide has a Mermaid diagram, so the layout loads Mermaid only where it is needed.     |
 
-Pages are compared by value, so `p == page` picks out the current page in a loop over `pages`.
+Each page is one object shared by `pages`, `groups` and `page`, so `p == page` picks out the current page in a loop over `pages`.
 
 ## What the body holds
 

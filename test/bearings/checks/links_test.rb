@@ -193,7 +193,7 @@ describe Bearings::Checks::Links do
     end
 
     it 'checks nothing in a markdown output the parser makes no document of' do
-      markdown = Struct.new(:documents) { def document(source) = documents[source] }.new({})
+      markdown = Class.new { def document(_source) = nil }.new
 
       assert_empty problems({ 'guides/install.md' => "See [x](/LICENSE).\n" }, pages: [install], markdown:)
     end

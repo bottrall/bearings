@@ -17,7 +17,8 @@ describe Bearings::Guide do
   end
 
   def markdown
-    Struct.new(:documents) { def document(source) = documents[source] }.new({ "# Title\n" => titled })
+    documents = { "# Title\n" => titled }
+    Class.new { define_method(:document) { |source| documents[source] } }.new
   end
 
   describe '.parse' do

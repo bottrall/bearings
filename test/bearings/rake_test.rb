@@ -24,7 +24,7 @@ describe Bearings::Rake do
   end
 
   def http(results)
-    Struct.new(:results) { def status(url) = results.fetch(url, 200) }.new(results)
+    Class.new { define_method(:status) { |url| results.fetch(url, 200) } }.new
   end
 
   def write(path, content)

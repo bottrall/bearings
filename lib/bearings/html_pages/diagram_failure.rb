@@ -1,3 +1,7 @@
 # frozen_string_literal: true
 
-Bearings::HtmlPages::DiagramFailure = Data.define(:reason)
+module Bearings::HtmlPages
+  DiagramFailure = Data.define(
+    :reason #: String
+  )
+end
