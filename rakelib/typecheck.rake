@@ -83,13 +83,22 @@ namespace :rbs do
 
   desc 'Fail if a signature the gem ships names a type that only sig/_private declares'
   task :validate_shipped do
-    sh 'rbs', '-I', 'sig/generated', '-I', 'sig/manual', 'validate', verbose: false do |ok, _|
-      next if ok
+    require 'steep'
+    require_relative 'sig_check'
 
-      abort 'A project that installs the gem loads sig/generated and sig/manual, not sig/_private: declare the ' \
-            'type in sig/manual, as an interface of the methods used, or an empty module when a signature ' \
-            'extends or includes it'
-    end
+    # Steep's loader brings the Steepfile's libraries and the RBS collection, as Steep loads them.
+    steepfile = Pathname('Steepfile').expand_path
+    project = Steep::Project.new(steepfile_path: steepfile)
+    Steep::Project::DSL.parse(project, steepfile.read, filename: steepfile.to_s)
+    errors = SigCheck.shipped_errors(project.targets.fetch(0).new_env_loader, %w[sig/generated sig/manual])
+    next if errors.empty?
+
+    abort [
+      *errors,
+      'A project that installs the gem loads sig/generated and sig/manual, not sig/_private: declare the type ' \
+      'in sig/manual, as an interface of the methods used, an empty module when a signature extends or ' \
+      'includes it, or an empty class when one inherits from it'
+    ].join("\n")
   end
 end
 

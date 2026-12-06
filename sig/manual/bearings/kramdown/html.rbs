@@ -1,0 +1,13 @@
+# Kramdown ships no signatures, so a project that installs bearings resolves the superclass and the module its
+# signatures name from these. sig/_private declares the methods bearings calls.
+module Kramdown
+  module Converter
+    class Html
+    end
+
+    module SyntaxHighlighter
+      module Rouge
+      end
+    end
+  end
+end

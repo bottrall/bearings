@@ -2,3 +2,18 @@
 module Bearings::Kramdown
   extend Bearings::Kramdown
 end
+
+# Kramdown and Rouge ship no signatures, so a project that installs bearings resolves the types its signatures
+# name from these. sig/_private declares the methods bearings calls.
+module Kramdown
+  class Document
+  end
+
+  class Element
+  end
+end
+
+module Rouge
+  class Lexer
+  end
+end

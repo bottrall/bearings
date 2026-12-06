@@ -199,4 +199,36 @@ describe SigCheck do
                    untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &out: ? (String) -> void')
     end
   end
+
+  describe '.shipped_errors' do
+    def shipped_errors(shipped, unshipped = '')
+      Dir.mktmpdir do |dir|
+        loader = RBS::EnvironmentLoader.new
+        loader.add(library: 'erb')
+        File.write(File.join(FileUtils.mkdir_p(File.join(dir, 'library')).first, 'library.rbs'), unshipped)
+        loader.add(path: Pathname(File.join(dir, 'library')))
+        generated = FileUtils.mkdir_p(File.join(dir, 'generated')).first
+        File.write(File.join(generated, 'shop.rbs'), shipped)
+        SigCheck.shipped_errors(loader, [generated]).map { |error| error.sub(dir, '') }
+      end
+    end
+
+    it 'passes a type from a library the loader brings' do
+      assert_empty shipped_errors("class Shop\n  def render: (ERB template) -> String\nend\n")
+    end
+
+    it 'flags a type nothing it loads declares' do
+      assert_equal ['/generated/shop.rbs:2:13...2:21: Could not find ::Secret'],
+                   shipped_errors("class Shop\n  def open: (::Secret secret) -> void\nend\n")
+    end
+
+    it 'flags a superclass nothing it loads declares' do
+      assert_equal ['/generated/shop.rbs:1:0...2:3: Could not find super class: ::Secret'],
+                   shipped_errors("class Shop < ::Secret\nend\n")
+    end
+
+    it 'leaves out an error inside a signature it loads but does not ship' do
+      assert_empty shipped_errors("class Shop\nend\n", "class Library\n  def log: () -> ::Missing\nend\n")
+    end
+  end
 end
