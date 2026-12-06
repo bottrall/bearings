@@ -23,12 +23,10 @@ module SigCheck
     end
   end
 
-  def shipped_errors(loader, roots)
-    # A project that installs the gem loads the roots and the gem's libraries, not sig/_private. Errors inside
-    # the libraries aren't the gem's to fix, so only the ones located in the roots count.
-    roots.each { |root| loader.add(path: Pathname(root)) }
+  def shipped_errors(loader, shipped_directories)
+    shipped_directories.each { |directory| loader.add(path: Pathname(directory)) }
     env = RBS::Environment.from_loader(loader).resolve_type_names
-    shipped = roots.map { |root| "#{File.expand_path(root)}/" }
+    shipped = shipped_directories.map { |directory| "#{File.expand_path(directory)}/" }
     validation_errors(env).filter_map { |error| error.message if shipped?(error, shipped) }.uniq
   end
 

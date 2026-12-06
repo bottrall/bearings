@@ -86,7 +86,6 @@ namespace :rbs do
     require 'steep'
     require_relative 'sig_check'
 
-    # Steep's loader brings the Steepfile's libraries and the RBS collection, as Steep loads them.
     steepfile = Pathname('Steepfile').expand_path
     project = Steep::Project.new(steepfile_path: steepfile)
     Steep::Project::DSL.parse(project, steepfile.read, filename: steepfile.to_s)
