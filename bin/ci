@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Runs exactly what CI runs: each `run: bin/...` in .github/workflows/ci.yml, in order, without fixes.
+# Runs exactly what CI runs: each `run: bin/...` in .github/workflows/ci.yml, in order, without fixes,
+# then bin/suppressions. The Ruby tests also print their test-order report.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
@@ -33,12 +34,24 @@ if ! ((${#commands[@]})); then
   exit 1
 fi
 
+# test/test_helper.rb switches on the test-order report when this is set.
+export TEST_ORDER_REPORT=1
+
 failed=()
 for command in "${commands[@]}"; do
   echo "$SCRIPT: $command" >&2
   read -r -a words <<<"$command"
   "${words[@]}" || failed+=("$command")
 done
+
+# CI fails on a new suppression until the owner labels the PR, which no local
+# run can see, so here they're listed without failing; exit 1 means it found some.
+if [[ -x bin/suppressions ]]; then
+  echo "$SCRIPT: bin/suppressions" >&2
+  code=0
+  bin/suppressions || code=$?
+  if ((code > 1)); then failed+=(bin/suppressions); fi
+fi
 
 if ((${#failed[@]})); then
   for command in "${failed[@]}"; do echo "$SCRIPT: $command failed" >&2; done

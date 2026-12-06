@@ -1,0 +1,26 @@
+# Fails while the PR adds a lint or type suppression, until the owner labels it
+# suppression-approved. The label approves the commit it was applied to: a later
+# push runs the check again, and the owner applies the label again to approve
+# it. A skipped job counts as passing, so it can be a required status check.
+
+name: suppressions
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+permissions:
+  contents: read
+
+jobs:
+  suppressions:
+    name: suppressions
+    if: ${{ !(github.event.action == 'labeled' && github.event.label.name == 'suppression-approved') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # HEAD merges the PR into the base, so HEAD^ is that base.
+          fetch-depth: 2
+      - run: bin/suppressions HEAD^

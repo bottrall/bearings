@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# Lints and checks formatting (RuboCop; oxlint and oxfmt), fixing what it can with --fix.
+# Lints and checks formatting (RuboCop; oxlint and oxfmt), fixing what it can with --fix. Given no
+# paths, it also fails when a linter skips a Ruby or JS/TS file git doesn't ignore, or when
+# .rubocop.yml gives a Bottrall/ cop an Include:.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
@@ -8,9 +10,14 @@ source bin/lib/stack.sh
 # RuboCop flags that take the next argument as their value.
 VALUE_FLAGS=(-f --format -o --out -c --config --except)
 
+TS_FILE='[.]([cm]?[jt]s|[jt]sx)$'
+
 stack_of() {
+  if [[ $1 =~ $TS_FILE ]]; then
+    echo ts
+    return
+  fi
   case $1 in
-    *.ts | *.tsx | *.js | *.jsx | *.mts | *.cts | *.mjs | *.cjs) echo ts ;;
     *.rb | *.rake | *.gemspec | *.ru | Gemfile | */Gemfile | Rakefile | */Rakefile) echo ruby ;;
     *) return 1 ;;
   esac
@@ -28,14 +35,75 @@ done
 parse_args paths "${VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
 select_stacks stack_of
 
+# also_in lines others / not_in lines others: the lines of `lines`, in order,
+# that are or aren't also in `others`.
+also_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } seen[$0]' "$2" "$1"; }
+not_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } !seen[$0]' "$2" "$1"; }
+
+# The surface checks run as `||` conditions, so `set -e` is off: each command returns on its own
+# failure.
+unignored_files() {
+  local listed deleted
+  listed=$(git -c core.quotePath=false ls-files --cached --others --exclude-standard) || return
+  deleted=$(git -c core.quotePath=false ls-files --deleted) || return
+  not_in <(echo "$listed") <(echo "$deleted")
+}
+
+ruby_surface() {
+  local tracked ruby linted skipped
+  tracked=$(unignored_files) || return
+  # RuboCop's default config knows every Ruby file name and spots scripts by
+  # their shebang; the repo's config is what actually runs.
+  ruby=$(bundle exec rubocop --list-target-files --force-default-config --disable-pending-cops) || return
+  linted=$(bundle exec rubocop --list-target-files --ignore-parent-exclusion) || return
+  skipped=$(not_in <(also_in <(echo "$tracked") <(echo "$ruby")) <(echo "$linted"))
+  if [[ -n $skipped ]]; then
+    echo "$skipped"
+    echo "$SCRIPT: RuboCop skips the Ruby files above: delete the Exclude in .rubocop.yml that drops them" >&2
+    return 1
+  fi
+}
+
+bottrall_includes() {
+  if [[ ! -f .rubocop.yml ]]; then return 0; fi
+  awk '
+    /^[ \t]*#/ { next }
+    /^[^ \t]/ { cop = /^Bottrall\/[A-Za-z]+:/ ? substr($0, 1, index($0, ":") - 1) : "" }
+    cop != "" && /(^|[ \t{,])Include[ \t]*:/ {
+      print ".rubocop.yml:" NR ": " cop " sets Include:, which replaces the files the cop picks itself: " \
+        "delete it, and list any file the cop must skip under its Exclude:"
+      found = 1
+    }
+    END { exit found }
+  ' .rubocop.yml
+}
+
+ts_surface() {
+  local tracked linted skipped
+  tracked=$(unignored_files) || return
+  linted=$(pnpm exec oxlint --debug=files) || return
+  # oxlint leaves minified files (*.min.*) out by default.
+  skipped=$(not_in <(awk -v file="$TS_FILE" '$0 ~ file && $0 !~ /[.]min[.][^\/]*$/' <<<"$tracked") <(echo "$linted"))
+  if [[ -n $skipped ]]; then
+    echo "$skipped"
+    echo "$SCRIPT: oxlint skips the files above: delete the ignore pattern (.oxlintrc.json's ignorePatterns, or .gitignore) that drops them" >&2
+    return 1
+  fi
+}
+
 run_ruby() {
-  local opts=()
+  local status=0 opts=()
   if $fix; then opts+=(-a); fi
   opts+=(${FLAGS[@]+"${FLAGS[@]}"} ${RUBY_PATHS[@]+"${RUBY_PATHS[@]}"})
 
   local cmd=(bundle exec rake lint)
   if ((${#opts[@]})); then cmd+=("RUBOCOP_OPTS=${opts[*]}"); fi
-  "${cmd[@]}"
+  "${cmd[@]}" || status=$?
+  if ! ((${#PATHS[@]})); then
+    ruby_surface || status=$?
+    bottrall_includes || status=$?
+  fi
+  return "$status"
 }
 
 # Runner flags go to oxlint; paths go to both. oxfmt runs even when oxlint
@@ -48,6 +116,7 @@ run_ts() {
   fi
   "${lint[@]}" ${FLAGS[@]+"${FLAGS[@]}"} ${TS_PATHS[@]+"${TS_PATHS[@]}"} || status=$?
   "${format[@]}" ${TS_PATHS[@]+"${TS_PATHS[@]}"} || status=$?
+  if ! ((${#PATHS[@]})); then ts_surface || status=$?; fi
   return "$status"
 }
 

@@ -17,3 +17,24 @@ AllCops:
 Bottrall/NoMocking:
   OwnedNamespaces:
     - Bearings
+
+# The pilot of rubocop-bottrall's unreleased rules switches each one on in its
+# own PR, with the fixes for its offences.
+Bottrall/DataDefine:
+  Enabled: false
+Bottrall/EnumeratorShapes:
+  Enabled: false
+Bottrall/RbsInlineForm:
+  Enabled: false
+Bottrall/NoArgumentMutation:
+  Enabled: false
+Bottrall/AmbientState:
+  Enabled: false
+Bottrall/HeaderComment:
+  Enabled: false
+Bottrall/NoTestComments:
+  Enabled: false
+Performance/SelectMap:
+  Enabled: false
+Lint/SuppressedException:
+  Enabled: false

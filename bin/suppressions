@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+# Lists the lines this branch adds, since it left the base (origin/main unless given), that suppress
+# a RuboCop, Steep, oxlint or TypeScript check. Exits 1 when it lists any.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+# shellcheck source=lib/stack.sh
+source bin/lib/stack.sh
+
+MARKERS='rubocop:disable|rubocop:todo|steep:ignore|oxlint-disable|eslint-disable|@ts-expect-error|@ts-ignore'
+
+if (($# > 1)); then fail "takes one argument at most: the base to compare against"; fi
+if (($#)); then
+  base=$1
+elif git rev-parse --verify origin/main >/dev/null 2>&1; then
+  base=origin/main
+else
+  not_applicable "no origin/main to compare against"
+fi
+
+# Markdown only names the markers (AGENTS.md's code style does), and this
+# script lists them all, so neither is searched.
+found=$(
+  git diff --no-color --no-ext-diff --no-prefix --unified=0 "$base...HEAD" -- . \
+    ':(exclude)*.md' ':(exclude)bin/suppressions' |
+    awk -v markers="$MARKERS" '
+      /^diff / { in_hunk = 0; next }
+      # Inside a hunk, a "+++ " line is an added line that starts "++ ".
+      !in_hunk && /^\+\+\+ / { path = substr($0, 5); next }
+      # With --unified=0 a hunk holds no context lines, so its added lines
+      # count up from the start it names.
+      /^@@ / {
+        in_hunk = 1
+        match($0, /\+[0-9]+/)
+        line = substr($0, RSTART + 1, RLENGTH - 1)
+        next
+      }
+      in_hunk && /^\+/ {
+        if (substr($0, 2) ~ markers) print path ":" line ":" substr($0, 2)
+        line++
+      }
+    '
+)
+
+if [[ -z $found ]]; then exit 0; fi
+echo "$found"
+echo "$SCRIPT: CI fails on these until the PR carries the suppression-approved label, which only the owner applies" >&2
+exit 1
