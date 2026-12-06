@@ -1,3 +1,16 @@
+GIT
+  remote: https://github.com/bottrall/blueprint
+  revision: 41d2b7934c2f9d98a36714d6f34a23f42405ed8b
+  ref: 41d2b7934c2f9d98a36714d6f34a23f42405ed8b
+  glob: ruby/*.gemspec
+  specs:
+    rubocop-bottrall (0.2.0)
+      lint_roller (~> 1.1)
+      rubocop (>= 1.72, < 2)
+      rubocop-minitest (~> 0.41)
+      rubocop-performance (~> 1.24)
+      rubocop-rake (~> 0.7)
+
 PATH
   remote: .
   specs:
@@ -117,12 +130,6 @@ GEM
       parser (>= 3.3.7.2)
       prism (>= 1.7)
       racc
-    rubocop-bottrall (0.2.0)
-      lint_roller (~> 1.1)
-      rubocop (>= 1.72, < 2)
-      rubocop-minitest (~> 0.37)
-      rubocop-performance (~> 1.24)
-      rubocop-rake (~> 0.7)
     rubocop-minitest (0.41.0)
       lint_roller (~> 1.1)
       rubocop (>= 1.89.0, < 2.0)
@@ -137,6 +144,7 @@ GEM
     ruby-progressbar (1.13.0)
     securerandom (0.4.1)
     shellany (0.0.1)
+    simplecov (1.3.2)
     steep (2.1.0)
       concurrent-ruby (>= 1.1.10)
       csv (>= 3.0.9)
@@ -182,10 +190,12 @@ DEPENDENCIES
   guard (~> 2.20)
   guard-shell (~> 0.7)
   minitest (~> 6.0)
+  prism (~> 2.1)
   rake (~> 13.4)
   rbs (~> 4.2)
   rbs-inline (~> 0.14)
-  rubocop-bottrall (~> 0.1)
+  rubocop-bottrall!
+  simplecov (~> 1.3)
   steep (~> 2.1)
 
 CHECKSUMS
@@ -250,13 +260,14 @@ CHECKSUMS
   rouge (5.1.0) sha256=b77c632842ab7f5147940212f0345808cccfbce864fd5b631d7d12a35ac85452
   rubocop (1.92.3) sha256=fd77feac46e8e91c3a534f868a1702c59f5bf8173515fd00a3c6ce1198672ff6
   rubocop-ast (1.53.0) sha256=027984d28485d6502ae4c72f9341080f54f538599f5dbb54f81875a4ddcad574
-  rubocop-bottrall (0.2.0) sha256=902fb13624b9baf2d465c24dfe649a1ba72eb327ca3c7bad21ab22064bd94bf3
+  rubocop-bottrall (0.2.0)
   rubocop-minitest (0.41.0) sha256=c15bfe00134a30c8a00ce670b07ecc80440455ba277b8682cf0d515c98ee7426
   rubocop-performance (1.27.0) sha256=eeeb1374d062a368ee1c787b70eb0b0cc4b184cb1f8565f424760946146d61ce
   rubocop-rake (0.7.1) sha256=3797f2b6810c3e9df7376c26d5f44f3475eda59eb1adc38e6f62ecf027cbae4d
   ruby-progressbar (1.13.0) sha256=80fc9c47a9b640d6834e0dc7b3c94c9df37f08cb072b7761e4a71e22cff29b33
   securerandom (0.4.1) sha256=cc5193d414a4341b6e225f0cb4446aceca8e50d5e1888743fac16987638ea0b1
   shellany (0.0.1) sha256=0e127a9132698766d7e752e82cdac8250b6adbd09e6c0a7fbbb6f61964fedee7
+  simplecov (1.3.2) sha256=2a22ec1759f1b8db60881a2e038758956fc69ef93ed669be0bde0678de6d0e85
   steep (2.1.0) sha256=1daf53573283b0e6d404a7273cca41fe5c15b14ece05167934f5ffc179e171d9
   strscan (3.1.8) sha256=aae2db611a225559f21ffbb71765c9a4e60fd262534a9ea84f4f11c7f32f679e
   terminal-table (4.0.0) sha256=f504793203f8251b2ea7c7068333053f0beeea26093ec9962e62ea79f94301d2
