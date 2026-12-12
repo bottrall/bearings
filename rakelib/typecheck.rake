@@ -9,7 +9,6 @@ task :setup do
 end
 
 def write_signatures(output)
-  # Starting empty drops a deleted file's signatures.
   FileUtils.rm_rf(output)
   FileUtils.mkdir_p(output)
   sh 'rbs-inline', '--opt-out', "--output=#{output}", 'lib', verbose: false
@@ -104,9 +103,6 @@ end
 namespace :steep do
   desc 'Type-check lib/ with Steep'
   task :check do
-    # --no-daemon: Steep otherwise routes the check through whatever language
-    # server holds the project socket, including orphaned ones, which can hang
-    # or report stale results.
     sh "steep check --no-daemon #{ENV.fetch('STEEP_OPTS', '')}".strip
   end
 end

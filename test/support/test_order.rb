@@ -2,13 +2,12 @@
 
 require 'minitest'
 require 'prism'
+require 'rubocop/bottrall/test_paths'
 
 module TestOrder
   extend self
 
   DESCRIBED_METHOD = /\A(?<kind>[#.])(?<name>.+)\z/
-  # rubocop-bottrall's Bottrall::TestMapping.source_path maps a test to its source the same way: keep the two in step.
-  TEST_FILE = %r{\A(?<root>.*/)?test/(?<path>.+)_test\.rb\z}
 
   Test = Data.define(:describe, :name, :file, :line, :source, :method_name, :singleton)
 
@@ -18,16 +17,16 @@ module TestOrder
 
   def locate(describe, name)
     file, line = describe.instance_method(name).source_location
-    test_file = TEST_FILE.match(file)
+    source = RuboCop::Bottrall::TestPaths.source_path(file)
     method = describe.ancestors.lazy.filter_map { |ancestor| described_method(ancestor) }.first
-    return unless test_file && method
+    return unless source && method
 
     Test.new(
       describe:,
       name:,
       file:,
       line:,
-      source: "#{test_file[:root]}lib/#{test_file[:path]}.rb",
+      source:,
       method_name: method[:name].to_sym,
       singleton: method[:kind] == '.'
     )
@@ -73,8 +72,6 @@ module TestOrder
   end
 
   def furthest(lines, cases)
-    # A line in the method's final `case` counts as the `case` line, so the
-    # tests of its arms tie, whichever order they're written in.
     lines.map { |line| cases.find { |range| range.cover?(line) }&.begin || line }.max
   end
 

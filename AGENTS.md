@@ -8,18 +8,18 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 
 Don't edit AGENTS.md unless the task asks for it. Its shared sections come from blueprint and change only there.
 
-| Script                        | What it does                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| `bin/setup`                   | Install dependencies on a fresh checkout                                        |
-| `bin/test [paths]`            | Run the tests; pass files to run only those                                     |
-| `bin/lint [--fix] [paths]`    | Check lint and formatting; `--fix` fixes what it can                            |
-| `bin/typecheck`               | Type-check the code                                                             |
-| `bin/generate [--watch]`      | Regenerate the generated files; `--watch` keeps them current                    |
-| `bin/build`                   | Build what the repo ships                                                       |
-| `bin/docs [--serve\|--check]` | Build the docs; `--serve` serves them, `--check` checks them                    |
-| `bin/suppressions [base]`     | List the lines the branch adds that suppress a lint or type check               |
-| `bin/check`                   | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
-| `bin/ci`                      | Run exactly what CI runs, without fixes: run before pushing                     |
+| Script                               | What it does                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `bin/setup`                          | Install dependencies on a fresh checkout                                                                                |
+| `bin/test [paths]`                   | Run the tests; pass files to run only those                                                                             |
+| `bin/lint [--fix] [paths]`           | Check lint and formatting; `--fix` fixes what it can                                                                    |
+| `bin/typecheck`                      | Type-check the code                                                                                                     |
+| `bin/generate [--watch]`             | Regenerate the generated files; `--watch` keeps them current                                                            |
+| `bin/build`                          | Build what the repo ships                                                                                               |
+| `bin/docs [--serve\|--check]`        | Build the docs; `--serve` serves them, `--check` checks them                                                            |
+| `bin/suppressions [--report] [base]` | List the lines the branch adds that suppress a lint or type check, failing if there are any; `--report` only lists them |
+| `bin/check`                          | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done                                         |
+| `bin/ci`                             | Run exactly what CI runs, without fixes: run before pushing                                                             |
 
 ## Layout
 
@@ -60,6 +60,7 @@ Process-wide state (the clock, randomness, `ENV`, globals, `$LOADED_FEATURES`, `
 
 - Every module of behaviour gets a test file, even if it's only a smoke test. A unit needs no test file if it has no behaviour (pure constants, data definitions, types), is a script that doesn't ship, or is a wrapper over stdlib. `Bottrall/RequireTestFile` and `bottrall/require-colocated-test` check that a file defining behaviour has one.
 - Only test what can change. Static code — generated files, constants, trivial accessors — gets at most a smoke test. Generated code is pinned at its generator: test the generator, not each generated output.
+- A test that pins a why is a last resort, for when a better name and a better design can't make the code obvious. It's for a fact outside the code that a change could break unseen, such as a caller that relies on the behaviour or another tool's quirk, and its name states that fact ("keeps in-flight handlers running after the input ends, because embedders rely on it"). Every other test name states the behaviour only.
 - A test file tests only the concerns of the unit it's mapped to. If testing X requires driving Y's entry point, either the behaviour belongs in X's own file with collaborators injected, or Y's file is covering for a missing X test. A behaviour belongs to the unit whose contract it is, even when observing it means calling through an object that unit returns. A composer's tests assert the composer's outcomes only — never a collaborator's branches, which are pinned in the collaborator's own file.
 - Order tests the way the code is ordered: `describe` blocks follow the order of the methods in the source. `Bottrall/TestOrder` and `bottrall/test-order` check this. Inside one, refusals and early returns come first, in the order the code checks them, then the main path, then whole-result tests. In Ruby, `bin/ci` prints the order a `describe`'s tests should follow, by how far into its method each one runs, when they differ. Put a new test where its branch sits, not at the end.
 - Test all branches in reason: every early return, conditional, and error path gets a test — unless the branch is dead or a programmer-error tripwire.
@@ -83,11 +84,7 @@ Process-wide state (the clock, randomness, `ENV`, globals, `$LOADED_FEATURES`, `
 
 ## Comments and documentation
 
-**The default is no comment.** Names, types, and structure carry the meaning; when they don't, fix them rather than explain them. Delete the comment and read the code cold: if the intent is still recoverable, it stays deleted. Keep only a _why_ the code can't show — a non-local constraint, an external quirk, a deliberate tradeoff, a safety invariant — and put it at the line it explains, not in a header.
-
-Never: a restatement of the code (appending "so that…" doesn't rescue it), types the type system already states, history ("was X, now Y"), a TODO or a tool version (`Bottrall/NoHistoryComments` and `bottrall/no-history-comments` flag the words they can see). A test carries no comments: its name or an assertion message says it (`Bottrall/NoTestComments`, `bottrall/no-test-comments`).
-
-No comment sits above a method (`Bottrall/HeaderComment`, `bottrall/header-comment`). A why about one line goes at that line; a why about the whole method goes on the first line inside it. A comment your change made false is yours to fix, even when its lines aren't in the diff. Don't list cases in a comment; name the rule that selects them.
+No comments (`Bottrall/NoComments`, `bottrall/no-comments`) except machine annotations, directives with their reasons and license notices. Code should be obvious on its own. When it isn't, fix the code: first a better name, so it says what a thing is or does; then a better design, because code that needs explaining is often a design smell, such as a fact kept in two places, a hidden dependency, or a function doing two things. Only when neither can carry it is a why pinned in a test (see testing.md).
 
 Documentation lives in the guides, not in comments. What a signature can't express — what a method raises, ordering guarantees, what an implementer must honour — is documented there.
 
@@ -111,6 +108,6 @@ While writing:
 
 After a change:
 
-- When behaviour changes, find every sentence in the README, guides and comments about it and make each one match what the code checks.
+- When behaviour changes, find every sentence in the README and guides about it and make each one match what the code checks.
 - When a review finds a bug, fix its class: search the diff for the same shape and test each instance.
 - A follow-up you mention in a PR body is an issue you file before merging.

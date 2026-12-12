@@ -1,16 +1,13 @@
 #!/usr/bin/env bash
-# Lints and checks formatting (RuboCop; oxlint and oxfmt), fixing what it can with --fix. Given no
-# paths, it also fails when a linter skips a Ruby or JS/TS file git doesn't ignore, or when
-# .rubocop.yml gives a Bottrall/ cop an Include:.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 # shellcheck source=lib/stack.sh
 source bin/lib/stack.sh
 
-# RuboCop flags that take the next argument as their value.
-VALUE_FLAGS=(-f --format -o --out -c --config --except)
+RUBOCOP_VALUE_FLAGS=(-f --format -o --out -c --config --except)
 
 TS_FILE='[.]([cm]?[jt]s|[jt]sx)$'
+OXLINT_DEFAULT_IGNORE='[.]min[.][^/]*$'
 
 stack_of() {
   if [[ $1 =~ $TS_FILE ]]; then
@@ -32,31 +29,26 @@ for arg in "$@"; do
   esac
 done
 
-parse_args paths "${VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
-select_stacks stack_of
+parse_args ONLY PATHS FLAGS paths "${RUBOCOP_VALUE_FLAGS[@]}" -- ${args[@]+"${args[@]}"}
+select_stacks STACKS RUBY_PATHS TS_PATHS "$ONLY" stack_of ${PATHS[@]+"${PATHS[@]}"}
+require_one_stack_for_flags "${#STACKS[@]}" ${FLAGS[@]+"${FLAGS[@]}"}
 
-# also_in lines others / not_in lines others: the lines of `lines`, in order,
-# that are or aren't also in `others`.
-also_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } seen[$0]' "$2" "$1"; }
-not_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } !seen[$0]' "$2" "$1"; }
+lines_also_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } seen[$0]' "$2" "$1"; }
+lines_not_in() { awk 'FILENAME == ARGV[1] { seen[$0] = 1; next } !seen[$0]' "$2" "$1"; }
 
-# The surface checks run as `||` conditions, so `set -e` is off: each command returns on its own
-# failure.
 unignored_files() {
   local listed deleted
   listed=$(git -c core.quotePath=false ls-files --cached --others --exclude-standard) || return
   deleted=$(git -c core.quotePath=false ls-files --deleted) || return
-  not_in <(echo "$listed") <(echo "$deleted")
+  lines_not_in <(echo "$listed") <(echo "$deleted")
 }
 
 ruby_surface() {
-  local tracked ruby linted skipped
+  local tracked every_ruby_file linted skipped
   tracked=$(unignored_files) || return
-  # RuboCop's default config knows every Ruby file name and spots scripts by
-  # their shebang; the repo's config is what actually runs.
-  ruby=$(bundle exec rubocop --list-target-files --force-default-config --disable-pending-cops) || return
+  every_ruby_file=$(bundle exec rubocop --list-target-files --force-default-config --disable-pending-cops) || return
   linted=$(bundle exec rubocop --list-target-files --ignore-parent-exclusion) || return
-  skipped=$(not_in <(also_in <(echo "$tracked") <(echo "$ruby")) <(echo "$linted"))
+  skipped=$(lines_not_in <(lines_also_in <(echo "$tracked") <(echo "$every_ruby_file")) <(echo "$linted"))
   if [[ -n $skipped ]]; then
     echo "$skipped"
     echo "$SCRIPT: RuboCop skips the Ruby files above: delete the Exclude in .rubocop.yml that drops them" >&2
@@ -82,8 +74,7 @@ ts_surface() {
   local tracked linted skipped
   tracked=$(unignored_files) || return
   linted=$(pnpm exec oxlint --debug=files) || return
-  # oxlint leaves minified files (*.min.*) out by default.
-  skipped=$(not_in <(awk -v file="$TS_FILE" '$0 ~ file && $0 !~ /[.]min[.][^\/]*$/' <<<"$tracked") <(echo "$linted"))
+  skipped=$(lines_not_in <(awk -v file="$TS_FILE" -v ignored="$OXLINT_DEFAULT_IGNORE" '$0 ~ file && $0 !~ ignored' <<<"$tracked") <(echo "$linted"))
   if [[ -n $skipped ]]; then
     echo "$skipped"
     echo "$SCRIPT: oxlint skips the files above: delete the ignore pattern (.oxlintrc.json's ignorePatterns, or .gitignore) that drops them" >&2
@@ -106,8 +97,6 @@ run_ruby() {
   return "$status"
 }
 
-# Runner flags go to oxlint; paths go to both. oxfmt runs even when oxlint
-# fails, so one run reports both.
 run_ts() {
   local status=0 lint=(pnpm exec oxlint) format=(pnpm exec oxfmt --check)
   if $fix; then

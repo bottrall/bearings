@@ -2,11 +2,9 @@
 
 require 'rbs'
 
-# The checks on sig/ that Steep doesn't make.
 module SigCheck
   extend self
 
-  # A `# @rbs name: Type -- description` tag, as RBS keeps it in a method's comment.
   TAG = /\A@rbs (?<prefix>\*{0,2}|&)(?<name>\w+):\s*(?<type>.+?)\s*(?:--.*)?\z/
 
   def reopened_data_classes(files)
@@ -96,7 +94,6 @@ module SigCheck
     names = method.overloads.flat_map { |overload| parameters(overload.method_type.type) }.map(&:first)
     typed_tags(method.comment).filter_map do |tag|
       name = tag[:name].to_sym
-      # A tag naming no parameter can only be the block's, whose name RBS drops.
       prefix = untyped[tag[:prefix] == '&' || (tag[:prefix].empty? && !names.include?(name)) ? :& : name]
       next unless prefix
 
@@ -114,7 +111,6 @@ module SigCheck
 
   def untyped_parameters(method_type)
     block = method_type.block
-    # RBS drops a block's name, so a block goes by `&` alone.
     untyped_block = block && block.type.is_a?(RBS::Types::UntypedFunction) ? [[:&, '&']] : []
     function_parameters(method_type.type) + untyped_block
   end
