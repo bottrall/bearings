@@ -18,8 +18,6 @@ Bottrall/NoMocking:
   OwnedNamespaces:
     - Bearings
 
-Bottrall/NoComments:
-  Enabled: false
 Bottrall/DataDefine:
   Enabled: false
 Bottrall/EnumeratorShapes:

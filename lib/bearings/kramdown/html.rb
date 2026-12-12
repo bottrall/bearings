@@ -2,7 +2,6 @@
 
 require 'kramdown/converter/syntax_highlighter/rouge'
 
-# A highlighter registered under another name would put that name in place of highlighter-rouge in a block's class.
 # rubocop:disable-next Bottrall/NoInheritance -- kramdown picks a block's lexer only in its converter's highlight_code
 class Bearings::Kramdown::Html < Kramdown::Converter::Html
   ROUGE = ::Kramdown::Converter::SyntaxHighlighter::Rouge #: singleton(::Kramdown::Converter::SyntaxHighlighter::Rouge)

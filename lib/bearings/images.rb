@@ -5,8 +5,6 @@ require 'pathname'
 module Bearings::Images
   extend self
 
-  # A src is one URL. A srcset has a URL per candidate, and HTML lets that URL hold a comma that neither starts
-  # nor ends it, as a data: URI or a `w_100,h_100` path does.
   SOURCE_URLS = { 'src' => /\A.+\z/, 'srcset' => /(?:\A|,)\s*\K[^\s,]\S*?(?=,*(?:\s|\z))/ }.freeze #: Hash[String, Regexp]
   TAGS = %w[img source].freeze #: Array[String]
   TAG = /<(?<name>#{TAGS.join('|')})\s[^>]*>/ #: Regexp

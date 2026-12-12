@@ -55,7 +55,6 @@ module Bearings::LlmsTxt
   # @rbs return: String
   def everything(copies)
     contents = copies.map(&:content).grep(String) #: Array[String]
-    # A copy keeps its guide's missing final newline, which would run its last line into the next guide's title.
     contents.map { |content| "#{content.chomp}\n" }.join("\n")
   end
 end

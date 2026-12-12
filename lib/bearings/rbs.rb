@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Zeitwerk ignores this file, so requiring it on its own loads the gem first.
 require 'bearings'
 require 'pathname'
 require 'rbs'

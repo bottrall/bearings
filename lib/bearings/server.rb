@@ -52,13 +52,17 @@ module Bearings::Server
   # @rbs return: void
   def answer(client, root)
     request = client.gets.to_s
-    # Closing with the headers unread resets the connection, which can lose the response on its way out.
-    client.each_line.take_while { |line| !line.chomp.empty? }
+    drain_headers_so_closing_does_not_reset(client)
     client.write(response(request, root))
   rescue IOError, SystemCallError
-    # The browser hung up first.
   ensure
     client.close
+  end
+
+  # @rbs client: TCPSocket
+  # @rbs return: void
+  def drain_headers_so_closing_does_not_reset(client)
+    client.each_line.take_while { |line| !line.chomp.empty? }
   end
 
   # @rbs raw: String

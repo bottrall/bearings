@@ -42,7 +42,6 @@ module Bearings::Kramdown
   def parse(source, title, title_line, lexers)
     parsed = ::Kramdown::Document.new(source, OPTIONS)
     notes = footnotes(parsed.root).flat_map { |definition| located(definition) }
-    # GFM gives ids only to headings in the main tree, so one in a footnote would have none.
     found = located(parsed.root) + notes.reject { |element, _| element.type == :header }
     elements = title_line ? in_source(found, title_line) : found
     Bearings::Document.new(
@@ -61,7 +60,6 @@ module Bearings::Kramdown
   # @rbs lexers: lexers
   # @rbs return: String
   def html(parsed, lexers)
-    # GitHub renders an alert only at the top level, never nested in another block.
     root = with_children(parsed.root, parsed.root.children.map { |child| alert(child) })
     Bearings::Kramdown::Html.convert(mark_code(root), { **parsed.options, lexers: }).first
   end
@@ -111,8 +109,6 @@ module Bearings::Kramdown
   # @rbs return: ::Kramdown::Element
   def mark_footnote(reference, chain)
     name = reference.options[:name]
-    # kramdown reads a footnote's definition only through the first reference to it that it converts. For a
-    # footnote already on this chain that is the outer reference, so the definition behind this one is never read.
     return reference if chain.include?(name)
 
     reference.dup.tap { |copy| copy.value = mark_code(reference.value, [*chain, name]) }
@@ -130,7 +126,6 @@ module Bearings::Kramdown
   # @rbs block: ::Kramdown::Element
   # @rbs return: ::Kramdown::Element
   def code_block(block)
-    # The class is the one kramdown's converter reads the language from, so the two always agree.
     language = block.attr['class'].to_s[LANGUAGE, 1]
     div = ::Kramdown::Element.new(
       :html_element,
@@ -176,10 +171,8 @@ module Bearings::Kramdown
   # @rbs table: ::Kramdown::Element
   # @rbs return: Array[located]
   def table_rows(table)
-    # a separator line comes before each section after the first
     lines = table.children.flat_map { |section| [nil, *section.children] }.drop(1)
     lines.each_with_index.flat_map do |row, offset|
-      # kramdown parses each cell on its own, so cells report line 1
       row ? located(row).map { |element, _| [element, table.options[:location] + offset] } : []
     end
   end
@@ -243,7 +236,6 @@ module Bearings::Kramdown
   # @rbs line: Integer
   # @rbs return: Array[Bearings::Document::Image]
   def html_images(element, line)
-    # A <source> takes no alt text: the <img> in its <picture> describes it.
     alt = element.attr['alt'].to_s if element.value == 'img'
     urls = Bearings::Images::SOURCE_URLS.flat_map do |name, pattern|
       element.attr.fetch(name, '').scan(pattern) #: Array[String]

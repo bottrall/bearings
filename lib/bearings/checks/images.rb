@@ -12,7 +12,6 @@ module Bearings::Checks::Images
   # @rbs limit_kb: Integer
   # @rbs return: Array[Bearings::Problem]
   def call(site:, images:, watched:, limit_kb:)
-    # An <img> with a srcset gives an image per URL, all on one line and with one alt text.
     problems = site.pages.flat_map do |page|
       page.document.images.flat_map { |image| shown(page.source_path, image, images, limit_kb) }
     end.uniq

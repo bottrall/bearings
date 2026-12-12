@@ -7,7 +7,6 @@ module Bearings::MarkdownCopies
   #   type rewrite = [String, Integer, String]
 
   CODE_SPAN = /(?<!`)(?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`)/ #: Regexp
-  # A code span or an escaped bracket comes first so a link-shaped string inside one is matched, and kept, as written.
   INLINE = /(?<code>#{CODE_SPAN})|(?<escaped>\\\[[^\]\n]*\]\()|(?<lead>\]\([ \t]*<?)(?<destination>[^\s<>()]+)|(?<attribute>\s(?<source>#{Bearings::Images::SOURCE_URLS.keys.join('|')})=["'])(?<value>[^"'\n]*)/ #: Regexp
   DEFINITION = /\A(?<lead> {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*<?)(?<destination>[^\s<>]+)/ #: Regexp
 
@@ -131,8 +130,6 @@ module Bearings::MarkdownCopies
   # @rbs breaks: Set[Integer]
   # @rbs return: [String?, Array[rewrite]]
   def take(unused, destination, number, breaks)
-    # Each link or image kramdown found in this paragraph rewrites one destination; a copy in plain text
-    # stays as written.
     found = unused.index { |candidate, at, _| candidate == destination && same_paragraph?(at, number, breaks) }
     return [nil, unused] unless found
 

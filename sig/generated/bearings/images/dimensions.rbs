@@ -7,8 +7,13 @@ module Bearings::Images::Dimensions
 
   JPEG: String
 
-  # The start-of-frame markers, which hold the size; C4, C8 and CC fall in their range but mark other segments.
-  JPEG_FRAMES: Array[Integer]
+  JPEG_HUFFMAN_TABLE: Integer
+
+  JPEG_EXTENSION: Integer
+
+  JPEG_ARITHMETIC_CODING: Integer
+
+  JPEG_START_OF_FRAME: Array[Integer]
 
   SVG: Regexp
 

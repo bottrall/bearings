@@ -55,7 +55,6 @@ module Bearings::Checks::Links
   # @rbs document: Bearings::Document
   # @rbs return: Array[located]
   def raw(source, document)
-    # HTML shown as code is text in the guide, not a link.
     shown = Set.new(Bearings::MarkdownCopies.fenced(document))
     source.lines.each.with_index(1).flat_map do |line, number|
       next [] if shown.include?(number)
@@ -81,12 +80,10 @@ module Bearings::Checks::Links
   def in_page(page, texts, guides, source, layout_file)
     from = Bearings::HtmlPages.path(page)
     written_at = by_form(page, written(page.document), guides)
-    # The markdown parser lists no link written as raw HTML, so one is found in the guide's source.
     raw_at = by_form(page, raw(source, page.document), guides)
     in_html(from, texts).flat_map do |href|
       lines = written_at.fetch(href, [])
       next [unwritten(page, from, href, raw_at, layout_file)] if lines.empty?
-      # HtmlPages reports a guide's link to a markdown file that is not a guide, and leaves it as written.
       next [] if Bearings::HtmlPages::WHOLE_GUIDE_LINK.match?(href)
 
       lines.map { |line| [from, href, page.source_path, line] }
@@ -113,7 +110,6 @@ module Bearings::Checks::Links
     in_repo = Bearings::RepoPath.resolve(page.source_path, path)
     return [] unless in_repo
 
-    # HtmlPages rewrites a guide's link to another guide before it reaches the page.
     guide = guides.fetch(in_repo, nil)
     guide ? ["#{guide.url}#{hash}#{fragment}"] : []
   end
@@ -143,9 +139,7 @@ module Bearings::Checks::Links
   # @rbs return: Array[reference]
   def in_copy(page, texts, markdown)
     from = Bearings::MarkdownCopies.path(page)
-    # A copy keeps its guide's lines, so a link's line in the copy is its line in the guide.
     in_markdown(from, texts, markdown).filter_map do |href, line|
-      # HtmlPages reports a link to a markdown file that is not a guide, which the copy leaves as written.
       [from, href, page.source_path, line] unless Bearings::HtmlPages::WHOLE_GUIDE_LINK.match?(href)
     end
   end
@@ -160,7 +154,6 @@ module Bearings::Checks::Links
   # @rbs html: String
   # @rbs return: Array[String]
   def attributes(html)
-    # HTML shown as code is text on the page, not a link.
     found = html.gsub(CODE, '').scan(ATTRIBUTE).flatten #: Array[String]
     found.map { |value| CGI.unescapeHTML(value) }
   end
@@ -188,14 +181,12 @@ module Bearings::Checks::Links
 
     address, _, fragment = local.partition('#')
     path = address.partition('?').first
-    # Checks::Images reports a guide's image that is missing, and Images writes every one that is not.
     return if images.include?(path)
 
     target = target(from, path, contents)
     unless target
       return failed(file, line, 'link', "#{subject(from)} `#{href}`, which is not a file in the site", LINK_HINT)
     end
-    # A fragment in markdown names a heading on GitHub, and a copied file's ids can't be read without opening it.
     return if fragment.empty? || !from.end_with?('.html') || !target.end_with?('.html') || !texts.key?(target)
     return if ids(texts.fetch(target)).include?(fragment)
 
