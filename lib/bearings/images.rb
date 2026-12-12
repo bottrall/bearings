@@ -74,10 +74,8 @@ module Bearings::Images
   def sized(tag, attributes, bytes)
     given = attributes.key?('width') || attributes.key?('height')
     width, height = Bearings::Images::Dimensions.call(bytes) if bytes && !given
-    added = [
-      *(%( width="#{width}" height="#{height}") if width && height),
-      *(' loading="lazy"' unless attributes.key?('loading'))
-    ]
-    tag.sub(TAG_END) { |tag_end| "#{added.join}#{tag_end}" }
+    dimensions = %( width="#{width}" height="#{height}") if width && height
+    lazy = ' loading="lazy"' unless attributes.key?('loading')
+    tag.sub(TAG_END) { |tag_end| "#{dimensions}#{lazy}#{tag_end}" }
   end
 end

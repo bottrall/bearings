@@ -40,7 +40,7 @@ module Bearings::Checks::ReadmeLinks
   # @rbs readme: String
   # @rbs return: Array[[String, Integer]]
   def internal(document, readme)
-    found = [*Bearings::Checks::Links.written(document), *Bearings::Checks::Links.raw(readme, document)].uniq
+    found = (Bearings::Checks::Links.written(document) + Bearings::Checks::Links.raw(readme, document)).uniq
     found.reject { |href, _| Bearings::Checks::Links::EXTERNAL.match?(href) }
   end
 
