@@ -228,6 +228,13 @@ describe Bearings::Checks::Links do
       )
     end
 
+    it 'reports a broken link to the assets folder on a page that shows a remote image' do
+      refute_empty problems(
+        { 'guides/install/index.html' => '<img src="https://cdn.example/logo.png"><a href="/assets/">x</a>' },
+        pages: [install(links: [link('/assets/', 4)], images: [image('https://cdn.example/logo.png', 3)])]
+      )
+    end
+
     it "leaves a guide's missing image in its copy to Checks::Images" do
       assert_empty problems(
         { 'guides/install.md' => "# Install\n\n![Logo](https://bearings.example/assets/docs/logo.png)\n" },

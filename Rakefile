@@ -14,10 +14,12 @@ Bearings::Rake.install
 # bin/test passes TEST as a comma-separated list of files and globs, and
 # Rake::TestTask would read it as one glob, so it's taken out of ENV and split.
 requested_tests = ENV.delete('TEST')&.split(',')
+whole_suite = requested_tests.nil? && !ENV.key?('TESTOPTS')
 
 Rake::TestTask.new(:test) do |t|
   t.libs << 'test' << 'lib'
   t.test_files = FileList[*(requested_tests || 'test/**/*_test.rb')]
+  t.ruby_opts << '-rsupport/coverage' if whole_suite
   t.warning = false
 end
 
