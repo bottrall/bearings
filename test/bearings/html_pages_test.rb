@@ -149,7 +149,7 @@ describe Bearings::HtmlPages do
     files(not_found: template, **options).find { |file| file.path == '404.html' }.content
   end
 
-  def guides(layout) = files(layout:).select { |file| file.path.start_with?('guides/') }.map(&:content)
+  def guides(layout) = files(layout:).filter_map { |file| file.content if file.path.start_with?('guides/') }
 
   def guide(slug, layout, **options)
     files(layout:, **options).find { |file| file.path == "guides/#{slug}/index.html" }&.content
