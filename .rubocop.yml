@@ -34,3 +34,12 @@ Bottrall/AmbientState:
   Enabled: false
 Lint/SuppressedException:
   Enabled: false
+
+Style/MissingElse:
+  Enabled: true
+  EnforcedStyle: case
+  Exclude:
+    - test/support/test_order.rb
+
+Style/EmptyElse:
+  EnforcedStyle: empty

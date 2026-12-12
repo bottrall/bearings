@@ -58,6 +58,7 @@ module Bearings::Checks::ConstantNames
               when Prism::ClassNode, Prism::ModuleNode then path(node.constant_path)
               when Prism::ConstantPathWriteNode then path(node.target)
               when Prism::ConstantWriteNode then node.name.to_s
+              else nil
               end
     return unless written
 

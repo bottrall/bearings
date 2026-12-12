@@ -48,6 +48,7 @@ module Bearings::Checks::CodeExamples
     when 'ruby' then ruby(code)
     when 'json' then json(code)
     when 'yaml' then yaml(code)
+    else nil
     end
   end
 
