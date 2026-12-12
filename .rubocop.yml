@@ -32,5 +32,3 @@ Bottrall/NoArgumentMutation:
   Enabled: false
 Bottrall/AmbientState:
   Enabled: false
-Lint/SuppressedException:
-  Enabled: false
