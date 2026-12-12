@@ -69,7 +69,7 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &problems: () -> Array[Bearings::Problem]
+  # @rbs &: () -> Array[Bearings::Problem]
   # @rbs return: void
   def define(name, description, &)
     task(name, description) { finish(yield, ENV.fetch('FORMAT', nil)) }
@@ -77,7 +77,7 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &action: () -> void
+  # @rbs &: () -> void
   # @rbs return: void
   def task(name, description, &)
     ::Rake.application.last_description = description
