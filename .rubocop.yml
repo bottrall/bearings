@@ -14,6 +14,10 @@ AllCops:
   # The oldest Ruby the gemspec supports.
   TargetRubyVersion: 3.3
 
+Bottrall/AmbientState:
+  EntryPoints:
+    - lib/bearings/rake.rb
+
 Bottrall/NoMocking:
   OwnedNamespaces:
     - Bearings
@@ -29,8 +33,6 @@ Performance/SelectMap:
 Bottrall/RbsInlineForm:
   Enabled: false
 Bottrall/NoArgumentMutation:
-  Enabled: false
-Bottrall/AmbientState:
   Enabled: false
 Lint/SuppressedException:
   Enabled: false
