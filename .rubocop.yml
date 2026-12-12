@@ -28,8 +28,6 @@ Performance/SelectMap:
   Enabled: false
 Bottrall/RbsInlineForm:
   Enabled: false
-Bottrall/NoArgumentMutation:
-  Enabled: false
 Bottrall/AmbientState:
   Enabled: false
 Lint/SuppressedException:
