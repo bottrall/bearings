@@ -100,7 +100,7 @@ module Bearings::Pipeline
   def call(input, outputs:, checks:)
     results = outputs.map { |output| output.call(input) }
     files = results.flat_map(&:first)
-    [files, [*results.flat_map(&:last), *checks.flat_map { |check| check.call(input, files) }]]
+    [files, results.flat_map(&:last) + checks.flat_map { |check| check.call(input, files) }]
   end
 
   private

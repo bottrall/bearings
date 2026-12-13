@@ -26,7 +26,7 @@ module Bearings::Redirects
   # @rbs file: String
   # @rbs return: Array[Bearings::Problem]
   def problems(redirects, site, paths:, file:)
-    existing = [*site.pages.map { |page| "#{page.url}index.html" }, *paths.map { |path| "/#{path}" }]
+    existing = site.pages.map { |page| "#{page.url}index.html" } + paths.map { |path| "/#{path}" }
     stubs = redirects.to_h { |redirect| ["/#{stub_path(redirect.from)}", redirect] }
     redirects.flat_map do |redirect|
       [replacing(redirect, existing), targeting(redirect, existing, stubs)].compact.map do |message, hint|
