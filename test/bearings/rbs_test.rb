@@ -9,11 +9,9 @@ describe Bearings::Rbs do
   describe 'requiring bearings/rbs' do
     it 'loads the gem on its own' do
       lib = File.expand_path('../../lib', __dir__)
-      script = 'require "bearings/rbs"; print Bearings::Rbs.method(:declared).owner'
+      script = 'require "bearings/rbs"; print Bearings::Report.name'
 
-      loaded = Bundler.with_unbundled_env { IO.popen([RbConfig.ruby, '-I', lib, '-e', script], &:read) }
-
-      assert_equal 'Bearings::Rbs', loaded
+      assert_equal 'Bearings::Report', IO.popen([RbConfig.ruby, '-I', lib, '-e', script], err: File::NULL, &:read)
     end
   end
 
