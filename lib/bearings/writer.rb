@@ -20,7 +20,9 @@ module Bearings::Writer
   # @rbs files: Array[Bearings::OutputFile]
   # @rbs return: Array[Bearings::Problem]
   def duplicates(files)
-    files.map(&:path).tally.select { |_, count| count > 1 }.map do |path, count|
+    files.map(&:path).tally.filter_map do |path, count|
+      next unless count > 1
+
       Bearings::Problem.new(
         check: 'output',
         level: :error,
