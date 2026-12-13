@@ -18,7 +18,7 @@ describe Bearings::Sitemap do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title: slug, headings: [], links: [], code_blocks: [], code_spans: [], images: [], diagrams: [], body: ''
       ),
       extras: {}
@@ -34,7 +34,7 @@ describe Bearings::Sitemap do
 
   def site(url: 'https://bearings.example', pages: guides)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url:, repo: nil, version: nil, namespaces: []
       ),
       version: nil,

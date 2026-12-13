@@ -1,0 +1,16 @@
+# rbs-inline drops `extend self`, so the module's methods are declared on it here.
+module Bearings::Manifests::Parser
+  extend Bearings::Manifests::Parser
+end
+
+# The psych signatures leave out Psych::Nodes, so a project that installs bearings resolves the type its
+# signatures name from this. sig/_private declares the methods bearings calls.
+module Psych
+  module Nodes
+    class Node
+    end
+
+    class Mapping < Node
+    end
+  end
+end

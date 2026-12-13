@@ -22,7 +22,7 @@ module Bearings::Checks::Images
   private
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs images: Hash[String, String]
   # @rbs limit_kb: Integer
   # @rbs return: Array[Bearings::Problem]
@@ -56,7 +56,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs return: Bearings::Problem
   def undescribed(file, image)
     problem(
@@ -69,7 +69,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs path: String
   # @rbs return: Bearings::Problem
   def missing(file, image, path)
@@ -83,7 +83,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs size_kb: Integer
   # @rbs limit_kb: Integer
   # @rbs return: Bearings::Problem
@@ -98,7 +98,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs return: Bearings::Problem
   def remote(file, image)
     problem(

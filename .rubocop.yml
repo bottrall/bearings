@@ -24,5 +24,3 @@ Bottrall/NoMocking:
 
 Bottrall/NoComments:
   Enabled: false
-Bottrall/DataDefine:
-  Enabled: false

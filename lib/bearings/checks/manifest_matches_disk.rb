@@ -3,7 +3,7 @@
 module Bearings::Checks::ManifestMatchesDisk
   extend self
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs paths: Array[String]
   # @rbs return: Array[Bearings::Problem]
   def call(manifest:, paths:)
@@ -33,7 +33,7 @@ module Bearings::Checks::ManifestMatchesDisk
     end
   end
 
-  # @rbs pages: Array[Bearings::Manifest::Page]
+  # @rbs pages: Array[Bearings::Manifests::Page]
   # @rbs return: Array[Bearings::Problem]
   def undescribed(pages)
     pages.filter_map do |page|

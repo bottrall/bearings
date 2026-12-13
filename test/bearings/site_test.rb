@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe Bearings::Site do
   def document(title)
-    Bearings::Document.new(
+    Bearings::Documents::Document.new(
       title:,
       headings: [],
       links: [],
@@ -32,12 +32,12 @@ describe Bearings::Site do
   end
 
   def listed(source, slug, **fields)
-    Bearings::Manifest::Page.new(source:, slug:, description: nil, featured: false, extras: {}, **fields)
+    Bearings::Manifests::Page.new(source:, slug:, description: nil, featured: false, extras: {}, **fields)
   end
 
   def groups
     [
-      Bearings::Manifest::Group.new(
+      Bearings::Manifests::Group.new(
         label: 'Start here',
         pages: [
           listed('docs/START.md', 'start', description: 'Build a site', featured: true, extras: { 'badge' => 'new' }),
@@ -45,7 +45,7 @@ describe Bearings::Site do
         ],
         extras: { 'tone' => 'teal' }
       ),
-      Bearings::Manifest::Group.new(
+      Bearings::Manifests::Group.new(
         label: 'Reference',
         pages: [listed('docs/reference/MANIFEST.md', 'reference/manifest'), listed('docs/LAYOUT.md', 'layout')],
         extras: {}
@@ -54,8 +54,8 @@ describe Bearings::Site do
   end
 
   def manifest(**site)
-    Bearings::Manifest.new(
-      site: Bearings::Manifest::Site.new(
+    Bearings::Manifests::Manifest.new(
+      site: Bearings::Manifests::Site.new(
         name: 'Bearings',
         summary: 'A themeless docs engine',
         url: 'https://bearings.example',
@@ -67,8 +67,8 @@ describe Bearings::Site do
       groups:,
       watch: [],
       redirects: [],
-      outputs: Bearings::Manifest::Outputs.new(llms_full: false),
-      checks: Bearings::Manifest::Checks.new(image_limit_kb: 300)
+      outputs: Bearings::Manifests::Outputs.new(llms_full: false),
+      checks: Bearings::Manifests::Checks.new(image_limit_kb: 300)
     )
   end
 

@@ -7,7 +7,7 @@ describe Bearings::HtmlPages do
     File.read(File.join(__dir__, '..', 'fixtures', 'layout', name))
   end
 
-  def link(href, line) = Bearings::Document::Link.new(href:, line:)
+  def link(href, line) = Bearings::Documents::Link.new(href:, line:)
 
   def page(title, slug, source, body:, links: [], diagrams: [], **fields)
     Bearings::Site::Page.new(
@@ -24,7 +24,7 @@ describe Bearings::HtmlPages do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title:,
         headings: [],
         links:,
@@ -81,7 +81,7 @@ describe Bearings::HtmlPages do
   def flow_pre = %(<pre class="mermaid">graph LR\n  a --&gt; b\n</pre>\n)
 
   def flow_page(slug, line)
-    diagram = Bearings::Document::Diagram.new(code: flow, line:)
+    diagram = Bearings::Documents::Diagram.new(code: flow, line:)
     page(slug.capitalize, slug, "docs/#{slug.upcase}.md", body: flow_pre, diagrams: [diagram])
   end
 
@@ -107,7 +107,7 @@ describe Bearings::HtmlPages do
 
   def site(pages)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings',
         summary: 'A themeless docs engine',
         url: 'https://bearings.example',

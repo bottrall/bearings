@@ -18,7 +18,7 @@ module Bearings::Kramdown
 
   # @rbs source: String
   # @rbs lexers: lexers
-  # @rbs return: Bearings::Document?
+  # @rbs return: Bearings::Documents::Document?
   def document(source, lexers: {})
     before, heading, after = source.partition(TITLE)
     return if heading.empty?
@@ -27,7 +27,7 @@ module Bearings::Kramdown
   end
 
   # @rbs source: String
-  # @rbs return: Bearings::Document
+  # @rbs return: Bearings::Documents::Document
   def whole(source)
     parse(source, '', nil, {})
   end
@@ -38,14 +38,14 @@ module Bearings::Kramdown
   # @rbs title: String
   # @rbs title_line: Integer?
   # @rbs lexers: lexers
-  # @rbs return: Bearings::Document
+  # @rbs return: Bearings::Documents::Document
   def parse(source, title, title_line, lexers)
     parsed = ::Kramdown::Document.new(source, OPTIONS)
     notes = footnotes(parsed.root).flat_map { |definition| located(definition) }
     # GFM gives ids only to headings in the main tree, so one in a footnote would have none.
     found = located(parsed.root) + notes.reject { |element, _| element.type == :header }
     elements = title_line ? in_source(found, title_line) : found
-    Bearings::Document.new(
+    Bearings::Documents::Document.new(
       title:,
       headings: headings(elements),
       links: links(elements),
@@ -192,47 +192,47 @@ module Bearings::Kramdown
   end
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Heading]
+  # @rbs return: Array[Bearings::Documents::Heading]
   def headings(elements)
     elements.filter_map do |element, line|
       if element.type == :header
-        Bearings::Document::Heading.new(level: element.options[:level], id: element.attr['id'], line:)
+        Bearings::Documents::Heading.new(level: element.options[:level], id: element.attr['id'], line:)
       end
     end
   end
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Link]
+  # @rbs return: Array[Bearings::Documents::Link]
   def links(elements)
     elements.filter_map do |element, line|
-      Bearings::Document::Link.new(href: element.attr['href'], line:) if element.type == :a
+      Bearings::Documents::Link.new(href: element.attr['href'], line:) if element.type == :a
     end
   end
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::CodeBlock]
+  # @rbs return: Array[Bearings::Documents::CodeBlock]
   def code_blocks(elements)
     elements.filter_map do |element, line|
       next unless fence?(element) && !diagram?(element)
 
-      Bearings::Document::CodeBlock.new(language: element.options[:lang], code: element.value, line:)
+      Bearings::Documents::CodeBlock.new(language: element.options[:lang], code: element.value, line:)
     end
   end
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::CodeSpan]
+  # @rbs return: Array[Bearings::Documents::CodeSpan]
   def code_spans(elements)
     elements.filter_map do |element, line|
-      Bearings::Document::CodeSpan.new(code: element.value, line:) if element.type == :codespan
+      Bearings::Documents::CodeSpan.new(code: element.value, line:) if element.type == :codespan
     end
   end
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Image]
+  # @rbs return: Array[Bearings::Documents::Image]
   def images(elements)
     elements.flat_map do |element, line|
       case element.type
-      when :img then [Bearings::Document::Image.new(src: element.attr['src'], alt: element.attr['alt'], line:)]
+      when :img then [Bearings::Documents::Image.new(src: element.attr['src'], alt: element.attr['alt'], line:)]
       when :html_element then html_images(element, line)
       else []
       end
@@ -241,21 +241,21 @@ module Bearings::Kramdown
 
   # @rbs element: ::Kramdown::Element
   # @rbs line: Integer
-  # @rbs return: Array[Bearings::Document::Image]
+  # @rbs return: Array[Bearings::Documents::Image]
   def html_images(element, line)
     # A <source> takes no alt text: the <img> in its <picture> describes it.
     alt = element.attr['alt'].to_s if element.value == 'img'
     urls = Bearings::Images::SOURCE_URLS.flat_map do |name, pattern|
       element.attr.fetch(name, '').scan(pattern) #: Array[String]
     end
-    urls.map { |src| Bearings::Document::Image.new(src:, alt:, line:) }
+    urls.map { |src| Bearings::Documents::Image.new(src:, alt:, line:) }
   end
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Diagram]
+  # @rbs return: Array[Bearings::Documents::Diagram]
   def diagrams(elements)
     elements.filter_map do |element, line|
-      Bearings::Document::Diagram.new(code: element.value, line:) if diagram?(element)
+      Bearings::Documents::Diagram.new(code: element.value, line:) if diagram?(element)
     end
   end
 

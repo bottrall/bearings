@@ -1,0 +1,16 @@
+# Generated from lib/bearings/documents/diagram.rb with RBS::Inline
+
+module Bearings::Documents
+  class Diagram < Data
+    attr_reader code(): String
+
+    attr_reader line(): Integer
+
+    def self.new: (String code, Integer line) -> instance
+                | (code: String, line: Integer) -> instance
+
+    def self.members: () -> [ :code, :line ]
+
+    def members: () -> [ :code, :line ]
+  end
+end

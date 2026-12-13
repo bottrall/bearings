@@ -20,8 +20,8 @@ describe Bearings::Checks::ExternalLinks do
   end
 
   def page(source_path, *hrefs)
-    links = hrefs.map.with_index(3) { |href, line| Bearings::Document::Link.new(href:, line:) }
-    document = Bearings::Document.new(
+    links = hrefs.map.with_index(3) { |href, line| Bearings::Documents::Link.new(href:, line:) }
+    document = Bearings::Documents::Document.new(
       title: 'Guide', headings: [], links:, code_blocks: [], code_spans: [], images: [], diagrams: [], body: ''
     )
     Bearings::Site::Page.new(
@@ -44,7 +44,7 @@ describe Bearings::Checks::ExternalLinks do
   end
 
   def site(*pages)
-    details = Bearings::Manifest::Site.new(
+    details = Bearings::Manifests::Site.new(
       name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
     )
     Bearings::Site.new(details:, version: nil, groups: [], pages:)

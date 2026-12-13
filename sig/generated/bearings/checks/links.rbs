@@ -28,14 +28,14 @@ module Bearings::Checks::Links
   # @rbs return: Array[Bearings::Problem]
   def call: (Bearings::Site site, Array[Bearings::OutputFile] files, sources: Hash[String, String], markdown: Bearings::_Markdown, layout_file: String, landing_file: String, not_found_file: String, manifest_file: String) -> Array[Bearings::Problem]
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[located]
-  def written: (Bearings::Document document) -> Array[located]
+  def written: (Bearings::Documents::Document document) -> Array[located]
 
   # @rbs source: String
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[located]
-  def raw: (String source, Bearings::Document document) -> Array[located]
+  def raw: (String source, Bearings::Documents::Document document) -> Array[located]
 
   # @rbs html: String
   # @rbs return: Array[String]

@@ -9,7 +9,7 @@ module Bearings::Pipeline
   #   type check = ^(Input, Array[Bearings::OutputFile]) -> Array[Bearings::Problem]
 
   Input = Data.define(
-    :manifest, #: Bearings::Manifest
+    :manifest, #: Bearings::Manifests::Manifest
     :manifest_file, #: String
     :site, #: Bearings::Site
     :sources, #: Hash[String, String]

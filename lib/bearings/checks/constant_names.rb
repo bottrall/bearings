@@ -26,7 +26,7 @@ module Bearings::Checks::ConstantNames
 
   private
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs namespaces: Array[String]
   # @rbs declared: Set[String]
   # @rbs return: Array[reference]

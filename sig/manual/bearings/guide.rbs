@@ -4,5 +4,5 @@ module Bearings::Guide
 end
 
 interface Bearings::_Markdown
-  def document: (String source) -> Bearings::Document?
+  def document: (String source) -> Bearings::Documents::Document?
 end
