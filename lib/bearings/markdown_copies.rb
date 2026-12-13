@@ -31,7 +31,7 @@ module Bearings::MarkdownCopies
     page.markdown_url.delete_prefix('/')
   end
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[Integer]
   def fenced(document)
     [*document.code_blocks, *document.diagrams].flat_map do |block|
@@ -59,7 +59,7 @@ module Bearings::MarkdownCopies
   end
 
   # @rbs source: String
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs rewrites: Array[rewrite]
   # @rbs return: String
   def copy(source, document, rewrites)
@@ -75,7 +75,7 @@ module Bearings::MarkdownCopies
   end
 
   # @rbs lines: Array[String]
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Set[Integer]
   def breaks(lines, document)
     blank = lines.filter_map.with_index(1) { |line, number| number if line.strip.empty? }

@@ -15,15 +15,15 @@ module Bearings::Checks::ExternalLinks
   private
 
   # @rbs file: String
-  # @rbs link: Bearings::Document::Link
+  # @rbs link: Bearings::Documents::Link
   # @rbs result: Integer | Bearings::Checks::ExternalLinks::Failure
   # @rbs return: Bearings::Problem?
-  def problem: (String file, Bearings::Document::Link link, Integer | Bearings::Checks::ExternalLinks::Failure result) -> Bearings::Problem?
+  def problem: (String file, Bearings::Documents::Link link, Integer | Bearings::Checks::ExternalLinks::Failure result) -> Bearings::Problem?
 
   # @rbs file: String
-  # @rbs link: Bearings::Document::Link
+  # @rbs link: Bearings::Documents::Link
   # @rbs level: :error | :warning
   # @rbs outcome: String
   # @rbs return: Bearings::Problem
-  def failed: (String file, Bearings::Document::Link link, :error | :warning level, String outcome) -> Bearings::Problem
+  def failed: (String file, Bearings::Documents::Link link, :error | :warning level, String outcome) -> Bearings::Problem
 end

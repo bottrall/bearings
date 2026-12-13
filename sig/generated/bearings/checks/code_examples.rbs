@@ -12,9 +12,9 @@ module Bearings::Checks::CodeExamples
   private
 
   # @rbs file: String
-  # @rbs block: Bearings::Document::CodeBlock
+  # @rbs block: Bearings::Documents::CodeBlock
   # @rbs return: Bearings::Problem?
-  def problem: (String file, Bearings::Document::CodeBlock block) -> Bearings::Problem?
+  def problem: (String file, Bearings::Documents::CodeBlock block) -> Bearings::Problem?
 
   # @rbs language: String?
   # @rbs code: String

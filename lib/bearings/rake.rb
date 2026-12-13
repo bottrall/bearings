@@ -226,21 +226,21 @@ module Bearings::Rake
   end
 
   # @rbs path: String
-  # @rbs return: [Bearings::Manifest?, Array[Bearings::Problem]]
+  # @rbs return: [Bearings::Manifests::Manifest?, Array[Bearings::Problem]]
   def manifest(path)
     return [nil, [no_manifest(path)]] unless File.file?(path)
 
-    manifest = Bearings::Manifest::Parser.parse(File.read(path), file: path)
+    manifest = Bearings::Manifests::Parser.parse(File.read(path), file: path)
     manifest.is_a?(Array) ? [nil, manifest] : [manifest, []]
   end
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs return: Hash[String, String]
   def sources(manifest)
     source_paths(manifest).select { |path| File.file?(path) }.to_h { |path| [path, File.read(path)] }
   end
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs return: Array[String]
   def source_paths(manifest)
     [*manifest.groups.flat_map(&:pages).map(&:source), manifest.site.version].compact

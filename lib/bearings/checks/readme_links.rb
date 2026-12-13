@@ -36,7 +36,7 @@ module Bearings::Checks::ReadmeLinks
 
   private
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs readme: String
   # @rbs return: Array[[String, Integer]]
   def internal(document, readme)

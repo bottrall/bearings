@@ -39,7 +39,7 @@ module Bearings::Checks::Diagrams
   private
 
   # @rbs file: String
-  # @rbs diagram: Bearings::Document::Diagram
+  # @rbs diagram: Bearings::Documents::Diagram
   # @rbs return: Array[Bearings::Problem]
   def problems(file, diagram)
     findings(diagram.code).map do |level, message, hint|

@@ -28,7 +28,7 @@ class Bearings::Site::Page
   # @dynamic next_slug
   attr_reader :next_slug #: String?
   # @dynamic document
-  attr_reader :document #: Bearings::Document
+  attr_reader :document #: Bearings::Documents::Document
   # @dynamic extras
   attr_reader :extras #: Hash[String, untyped]
 
@@ -45,7 +45,7 @@ class Bearings::Site::Page
   # @rbs edit_url: String?
   # @rbs previous_slug: String?
   # @rbs next_slug: String?
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs extras: Hash[String, untyped]
   # @rbs return: void
   def initialize(

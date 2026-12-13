@@ -18,7 +18,7 @@ describe Bearings::LlmsTxt do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title:, headings: [], links: [], code_blocks: [], code_spans: [], images: [], diagrams: [], body: ''
       ),
       extras: {}
@@ -41,7 +41,7 @@ describe Bearings::LlmsTxt do
 
   def site(url: 'https://bearings.example', summary: 'A themeless docs engine.', groups: self.groups)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary:, url:, repo: nil, version: nil, namespaces: []
       ),
       version: nil,

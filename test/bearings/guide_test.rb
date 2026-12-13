@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe Bearings::Guide do
   def titled
-    Bearings::Document.new(
+    Bearings::Documents::Document.new(
       title: 'Title',
       headings: [],
       links: [],

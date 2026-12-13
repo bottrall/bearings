@@ -23,7 +23,7 @@ module Bearings::Checks::CodeExamples
   private
 
   # @rbs file: String
-  # @rbs block: Bearings::Document::CodeBlock
+  # @rbs block: Bearings::Documents::CodeBlock
   # @rbs return: Bearings::Problem?
   def problem(file, block)
     found = failure(block.language, block.code)

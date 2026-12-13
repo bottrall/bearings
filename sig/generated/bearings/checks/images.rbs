@@ -15,11 +15,11 @@ module Bearings::Checks::Images
   private
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs images: Hash[String, String]
   # @rbs limit_kb: Integer
   # @rbs return: Array[Bearings::Problem]
-  def shown: (String file, Bearings::Document::Image image, Hash[String, String] images, Integer limit_kb) -> Array[Bearings::Problem]
+  def shown: (String file, Bearings::Documents::Image image, Hash[String, String] images, Integer limit_kb) -> Array[Bearings::Problem]
 
   # @rbs watched: Array[String]
   # @rbs used: Array[String]
@@ -27,27 +27,27 @@ module Bearings::Checks::Images
   def unused: (Array[String] watched, Array[String] used) -> Array[Bearings::Problem]
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs return: Bearings::Problem
-  def undescribed: (String file, Bearings::Document::Image image) -> Bearings::Problem
+  def undescribed: (String file, Bearings::Documents::Image image) -> Bearings::Problem
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs path: String
   # @rbs return: Bearings::Problem
-  def missing: (String file, Bearings::Document::Image image, String path) -> Bearings::Problem
+  def missing: (String file, Bearings::Documents::Image image, String path) -> Bearings::Problem
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs size_kb: Integer
   # @rbs limit_kb: Integer
   # @rbs return: Bearings::Problem
-  def oversized: (String file, Bearings::Document::Image image, Integer size_kb, Integer limit_kb) -> Bearings::Problem
+  def oversized: (String file, Bearings::Documents::Image image, Integer size_kb, Integer limit_kb) -> Bearings::Problem
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs return: Bearings::Problem
-  def remote: (String file, Bearings::Document::Image image) -> Bearings::Problem
+  def remote: (String file, Bearings::Documents::Image image) -> Bearings::Problem
 
   # @rbs level: :error | :warning
   # @rbs file: String

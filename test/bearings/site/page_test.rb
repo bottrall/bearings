@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe Bearings::Site::Page do
   def page(diagrams)
-    document = Bearings::Document.new(
+    document = Bearings::Documents::Document.new(
       title: 'Start', headings: [], links: [], code_blocks: [], code_spans: [], images: [], diagrams:, body: ''
     )
     Bearings::Site::Page.new(
@@ -32,7 +32,7 @@ describe Bearings::Site::Page do
     end
 
     it 'is true for a page with a diagram' do
-      assert_predicate page([Bearings::Document::Diagram.new(code: "graph TD\n", line: 3)]), :diagrams?
+      assert_predicate page([Bearings::Documents::Diagram.new(code: "graph TD\n", line: 3)]), :diagrams?
     end
   end
 end

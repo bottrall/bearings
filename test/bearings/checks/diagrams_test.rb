@@ -4,7 +4,7 @@ require 'test_helper'
 
 describe Bearings::Checks::Diagrams do
   def diagram(code)
-    Bearings::Document::Diagram.new(code:, line: 10)
+    Bearings::Documents::Diagram.new(code:, line: 10)
   end
 
   def page(source_path, diagrams)
@@ -22,7 +22,7 @@ describe Bearings::Checks::Diagrams do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title: 'Start', headings: [], links: [], code_blocks: [], code_spans: [], images: [], diagrams:, body: ''
       ),
       extras: {}
@@ -31,7 +31,7 @@ describe Bearings::Checks::Diagrams do
 
   def site(pages)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
       ),
       version: nil,

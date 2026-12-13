@@ -20,8 +20,6 @@ Bottrall/NoMocking:
 
 Bottrall/NoComments:
   Enabled: false
-Bottrall/DataDefine:
-  Enabled: false
 Bottrall/EnumeratorShapes:
   Enabled: false
 Performance/SelectMap:

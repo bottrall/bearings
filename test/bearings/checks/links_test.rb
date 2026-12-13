@@ -3,12 +3,12 @@
 require 'test_helper'
 
 describe Bearings::Checks::Links do
-  def link(href, line) = Bearings::Document::Link.new(href:, line:)
+  def link(href, line) = Bearings::Documents::Link.new(href:, line:)
 
-  def image(src, line) = Bearings::Document::Image.new(src:, alt: 'Logo', line:)
+  def image(src, line) = Bearings::Documents::Image.new(src:, alt: 'Logo', line:)
 
   def page(slug, source_path, links: [], images: [])
-    document = Bearings::Document.new(
+    document = Bearings::Documents::Document.new(
       title: 'Guide', headings: [], links:, code_blocks: [], code_spans: [], images:, diagrams: [], body: ''
     )
     Bearings::Site::Page.new(
@@ -35,7 +35,7 @@ describe Bearings::Checks::Links do
   def start = page('start', 'docs/START.md')
 
   def site(pages, url)
-    details = Bearings::Manifest::Site.new(
+    details = Bearings::Manifests::Site.new(
       name: 'Bearings', summary: nil, url:, repo: nil, version: nil, namespaces: []
     )
     Bearings::Site.new(details:, version: nil, groups: [], pages:)
@@ -337,7 +337,7 @@ describe Bearings::Checks::Links do
 
   describe '.raw' do
     def raw(source, code_blocks: [])
-      document = Bearings::Document.new(
+      document = Bearings::Documents::Document.new(
         title: 'Guide', headings: [], links: [], code_blocks:, code_spans: [], images: [], diagrams: [], body: ''
       )
       Bearings::Checks::Links.raw(source, document)
@@ -348,7 +348,7 @@ describe Bearings::Checks::Links do
     end
 
     it 'leaves out HTML in a fenced code block' do
-      fence = Bearings::Document::CodeBlock.new(language: 'html', code: %(<a href="/a/">x</a>\n), line: 3)
+      fence = Bearings::Documents::CodeBlock.new(language: 'html', code: %(<a href="/a/">x</a>\n), line: 3)
 
       assert_empty raw(%(# Guide\n\n```html\n<a href="/a/">x</a>\n```\n), code_blocks: [fence])
     end

@@ -5,7 +5,7 @@ require 'test_helper'
 describe Bearings::Redirects do
   def site
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
       ),
       version: nil,
@@ -35,7 +35,7 @@ describe Bearings::Redirects do
   end
 
   def redirect(from, to, line = 4)
-    Bearings::Manifest::Redirect.new(from:, to:, line:)
+    Bearings::Manifests::Redirect.new(from:, to:, line:)
   end
 
   def html(to = '/guides/start/', url: nil)

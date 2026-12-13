@@ -4,12 +4,12 @@ require 'test_helper'
 
 describe Bearings::Checks::ManifestMatchesDisk do
   def listed(source, description: 'What it covers')
-    Bearings::Manifest::Page.new(source:, slug: 'guide', description:, featured: false, extras: {})
+    Bearings::Manifests::Page.new(source:, slug: 'guide', description:, featured: false, extras: {})
   end
 
   def manifest(pages: [listed('docs/START.md')], watch: ['docs'])
-    Bearings::Manifest.new(
-      site: Bearings::Manifest::Site.new(
+    Bearings::Manifests::Manifest.new(
+      site: Bearings::Manifests::Site.new(
         name: 'Bearings',
         summary: nil,
         url: nil,
@@ -17,11 +17,11 @@ describe Bearings::Checks::ManifestMatchesDisk do
         version: nil,
         namespaces: []
       ),
-      groups: [Bearings::Manifest::Group.new(label: 'Start here', pages:, extras: {})],
+      groups: [Bearings::Manifests::Group.new(label: 'Start here', pages:, extras: {})],
       watch:,
       redirects: {},
-      outputs: Bearings::Manifest::Outputs.new(llms_full: false),
-      checks: Bearings::Manifest::Checks.new(image_limit_kb: 300)
+      outputs: Bearings::Manifests::Outputs.new(llms_full: false),
+      checks: Bearings::Manifests::Checks.new(image_limit_kb: 300)
     )
   end
 

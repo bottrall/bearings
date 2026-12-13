@@ -42,7 +42,7 @@ module Bearings::Checks::Links
     references.filter_map { |reference| problem(reference, contents, texts, base, images) }.uniq
   end
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[located]
   def written(document)
     [
@@ -52,7 +52,7 @@ module Bearings::Checks::Links
   end
 
   # @rbs source: String
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[located]
   def raw(source, document)
     # HTML shown as code is text in the guide, not a link.
