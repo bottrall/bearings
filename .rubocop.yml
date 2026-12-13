@@ -22,8 +22,6 @@ Bottrall/NoComments:
   Enabled: false
 Bottrall/DataDefine:
   Enabled: false
-Performance/SelectMap:
-  Enabled: false
 Bottrall/RbsInlineForm:
   Enabled: false
 Bottrall/NoArgumentMutation:
