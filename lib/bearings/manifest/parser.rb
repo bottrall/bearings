@@ -16,7 +16,7 @@ module Bearings::Manifest::Parser
   TEXTS = ['a list of text', ->(value) { value.is_a?(Array) && value.all?(String) }].freeze #: kind
   FLAG = ['true or false', ->(value) { [true, false].include?(value) }].freeze #: kind
   NUMBER = ['a whole number', ->(value) { value.is_a?(Integer) }].freeze #: kind
-  PATHS = ['a mapping of path to path', ->(value) { value.is_a?(Hash) && [*value.keys, *value.values].all?(String) }].freeze #: kind
+  PATHS = ['a mapping of path to path', ->(value) { value.is_a?(Hash) && (value.keys + value.values).all?(String) }].freeze #: kind
 
   MANIFEST = {
     'site' => nil, 'groups' => LIST, 'watch' => TEXTS, 'redirects' => PATHS, 'outputs' => nil, 'checks' => nil
@@ -82,17 +82,15 @@ module Bearings::Manifest::Parser
     groups = items(top['groups'])
     pages = groups.flat_map { |group| items(fields(group)['pages']) }
     page_fields = pages.map { |page| fields(page) }
-    [
-      *check_mapping(root, 'the manifest', MANIFEST, required: %w[site groups]),
-      *check_mapping(top['site'], '`site`', SITE, required: %w[name]),
-      *check_mapping(top['outputs'], '`outputs`', OUTPUTS),
-      *check_mapping(top['checks'], '`checks`', CHECKS),
-      *groups.flat_map { |group| check_mapping(group, 'a group', GROUP, required: %w[label pages], open: true) },
-      *pages.flat_map { |page| check_mapping(page, 'a page', PAGE, required: %w[source slug], open: true) },
-      *unsafe_slugs(page_fields),
-      *duplicates(page_fields, 'slug'),
-      *duplicates(page_fields, 'source')
-    ]
+    check_mapping(root, 'the manifest', MANIFEST, required: %w[site groups]) +
+      check_mapping(top['site'], '`site`', SITE, required: %w[name]) +
+      check_mapping(top['outputs'], '`outputs`', OUTPUTS) +
+      check_mapping(top['checks'], '`checks`', CHECKS) +
+      groups.flat_map { |group| check_mapping(group, 'a group', GROUP, required: %w[label pages], open: true) } +
+      pages.flat_map { |page| check_mapping(page, 'a page', PAGE, required: %w[source slug], open: true) } +
+      unsafe_slugs(page_fields) +
+      duplicates(page_fields, 'slug') +
+      duplicates(page_fields, 'source')
   end
 
   # @rbs node: Psych::Nodes::Node?
