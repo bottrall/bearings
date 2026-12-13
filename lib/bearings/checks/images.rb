@@ -16,7 +16,7 @@ module Bearings::Checks::Images
     problems = site.pages.flat_map do |page|
       page.document.images.flat_map { |image| shown(page.source_path, image, images, limit_kb) }
     end.uniq
-    [*problems, *unused(watched, Bearings::Images.paths(site))]
+    problems + unused(watched, Bearings::Images.paths(site))
   end
 
   private

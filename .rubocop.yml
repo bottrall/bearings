@@ -22,8 +22,6 @@ Bottrall/NoComments:
   Enabled: false
 Bottrall/DataDefine:
   Enabled: false
-Bottrall/EnumeratorShapes:
-  Enabled: false
 Bottrall/RbsInlineForm:
   Enabled: false
 Bottrall/NoArgumentMutation:
