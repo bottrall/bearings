@@ -190,6 +190,13 @@ describe Bearings::MarkdownCopies do
         )
       end
 
+      it 'leaves a definition no link uses as written' do
+        assert_equal(
+          "# Start\n\n[Install](/guides/install.md)\n\n[unused]: SETUP.md\n",
+          start("[Install](INSTALL.md)\n\n[unused]: SETUP.md\n", link('INSTALL.md'))
+        )
+      end
+
       it 'leaves a footnote that starts with a linked path as written' do
         assert_equal(
           "# Start\n\n[Install](/guides/install.md)[^1]\n\n[^1]: INSTALL.md\n",
