@@ -23,6 +23,11 @@ describe Bearings::Server do
     File.write(target, content)
   end
 
+  def reset(socket)
+    socket.setsockopt(Socket::Option.linger(true, 0))
+    socket.close
+  end
+
   def respond(request) = Bearings::Server.response(request, @root)
 
   def status(request) = respond(request).lines.first.chomp
@@ -47,10 +52,7 @@ describe Bearings::Server do
     it 'keeps answering after a browser hangs up before it asks' do
       server = TCPServer.new('127.0.0.1', 0)
       thread = Thread.new { Bearings::Server.call(server, @root) }
-      browser = TCPSocket.new('127.0.0.1', server.addr[1])
-      # Lingering for no time makes closing reset the connection, so the server's read fails rather than ends.
-      browser.setsockopt(Socket::Option.linger(true, 0))
-      browser.close
+      reset(TCPSocket.new('127.0.0.1', server.addr[1]))
 
       assert_equal 'start', Net::HTTP.get(URI("http://127.0.0.1:#{server.addr[1]}/guides/start/"))
     ensure

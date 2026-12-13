@@ -8,7 +8,7 @@ module Bearings::Redirects
   # @rbs!
   #   type issue = [String, String]
 
-  # @rbs redirects: Array[Bearings::Manifest::Redirect]
+  # @rbs redirects: Array[Bearings::Manifests::Redirect]
   # @rbs url: String?
   # @rbs return: Array[Bearings::OutputFile]
   def files(redirects, url)
@@ -20,13 +20,13 @@ module Bearings::Redirects
     end
   end
 
-  # @rbs redirects: Array[Bearings::Manifest::Redirect]
+  # @rbs redirects: Array[Bearings::Manifests::Redirect]
   # @rbs site: Bearings::Site
   # @rbs paths: Array[String]
   # @rbs file: String
   # @rbs return: Array[Bearings::Problem]
   def problems(redirects, site, paths:, file:)
-    existing = [*site.pages.map { |page| "#{page.url}index.html" }, *paths.map { |path| "/#{path}" }]
+    existing = site.pages.map { |page| "#{page.url}index.html" } + paths.map { |path| "/#{path}" }
     stubs = redirects.to_h { |redirect| ["/#{stub_path(redirect.from)}", redirect] }
     redirects.flat_map do |redirect|
       [replacing(redirect, existing), targeting(redirect, existing, stubs)].compact.map do |message, hint|
@@ -71,7 +71,7 @@ module Bearings::Redirects
     HTML
   end
 
-  # @rbs redirect: Bearings::Manifest::Redirect
+  # @rbs redirect: Bearings::Manifests::Redirect
   # @rbs existing: Array[String]
   # @rbs return: issue?
   def replacing(redirect, existing)
@@ -83,9 +83,9 @@ module Bearings::Redirects
     ]
   end
 
-  # @rbs redirect: Bearings::Manifest::Redirect
+  # @rbs redirect: Bearings::Manifests::Redirect
   # @rbs existing: Array[String]
-  # @rbs stubs: Hash[String, Bearings::Manifest::Redirect]
+  # @rbs stubs: Hash[String, Bearings::Manifests::Redirect]
   # @rbs return: issue?
   def targeting(redirect, existing, stubs)
     target = redirect.to.partition('#').first

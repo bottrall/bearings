@@ -23,7 +23,7 @@ module Bearings::Checks::CodeExamples
   private
 
   # @rbs file: String
-  # @rbs block: Bearings::Document::CodeBlock
+  # @rbs block: Bearings::Documents::CodeBlock
   # @rbs return: Bearings::Problem?
   def problem(file, block)
     found = failure(block.language, block.code)
@@ -64,14 +64,12 @@ module Bearings::Checks::CodeExamples
     JSON.parse(code)
     nil
   rescue JSON::ParserError => e
-    # Older json gems, and a nesting error on any, give no line.
     [(e.message[JSON_LOCATION, 1] || 1).to_i, e.message.sub(JSON_LOCATION, '')]
   end
 
   # @rbs code: String
   # @rbs return: failure?
   def yaml(code)
-    # Not YAML.safe_load, which also refuses valid YAML it won't build, such as an alias or a date.
     Psych.parse_stream(code)
     nil
   rescue Psych::SyntaxError => e

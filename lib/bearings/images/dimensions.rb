@@ -6,8 +6,10 @@ module Bearings::Images::Dimensions
   PNG = "\x89PNG\r\n\x1A\n".b #: String
   GIF = %w[GIF87a GIF89a].freeze #: Array[String]
   JPEG = "\xFF\xD8".b #: String
-  # The start-of-frame markers, which hold the size; C4, C8 and CC fall in their range but mark other segments.
-  JPEG_FRAMES = ((0xC0..0xCF).to_a - [0xC4, 0xC8, 0xCC]).freeze #: Array[Integer]
+  JPEG_HUFFMAN_TABLE = 0xC4 #: Integer
+  JPEG_EXTENSION = 0xC8 #: Integer
+  JPEG_ARITHMETIC_CODING = 0xCC #: Integer
+  JPEG_START_OF_FRAME = ((0xC0..0xCF).to_a - [JPEG_HUFFMAN_TABLE, JPEG_EXTENSION, JPEG_ARITHMETIC_CODING]).freeze #: Array[Integer]
   SVG = /<svg\b[^>]*>/ #: Regexp
   SVG_LENGTH = '\s*=\s*["\']\s*(\d+(?:\.\d+)?)(?:px)?\s*["\']' #: String
   SVG_WIDTH = /\swidth#{SVG_LENGTH}/ #: Regexp
@@ -47,7 +49,7 @@ module Bearings::Images::Dimensions
 
     prefix, marker, length = data.unpack('C2n', offset: at) #: [Integer, Integer, Integer]
     return unless prefix == 0xFF
-    return jpeg(data, at + 2 + length) unless JPEG_FRAMES.include?(marker)
+    return jpeg(data, at + 2 + length) unless JPEG_START_OF_FRAME.include?(marker)
 
     height, width = pair(data, 'n2', at + 5)
     [width, height]

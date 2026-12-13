@@ -9,7 +9,7 @@ module Bearings::Pipeline
   #   type check = ^(Input, Array[Bearings::OutputFile]) -> Array[Bearings::Problem]
 
   Input = Data.define(
-    :manifest, #: Bearings::Manifest
+    :manifest, #: Bearings::Manifests::Manifest
     :manifest_file, #: String
     :site, #: Bearings::Site
     :sources, #: Hash[String, String]
@@ -67,8 +67,8 @@ module Bearings::Pipeline
     end,
     lambda do |input, files|
       redirects = input.manifest.redirects
-      # Redirects.problems knows the stubs; passed in as pages, each would replace itself.
-      pages = files - Bearings::Redirects.files(redirects, input.site.details.url)
+      stubs = Bearings::Redirects.files(redirects, input.site.details.url)
+      pages = files - stubs
       Bearings::Redirects.problems(redirects, input.site, paths: pages.map(&:path), file: input.manifest_file)
     end,
     lambda do |input, files|
@@ -100,7 +100,7 @@ module Bearings::Pipeline
   def call(input, outputs:, checks:)
     results = outputs.map { |output| output.call(input) }
     files = results.flat_map(&:first)
-    [files, [*results.flat_map(&:last), *checks.flat_map { |check| check.call(input, files) }]]
+    [files, results.flat_map(&:last) + checks.flat_map { |check| check.call(input, files) }]
   end
 
   private

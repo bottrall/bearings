@@ -47,13 +47,13 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &problems: () -> Array[Bearings::Problem]
+  # @rbs &: () -> Array[Bearings::Problem]
   # @rbs return: void
   def define: (String name, String description) { () -> Array[Bearings::Problem] } -> void
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &action: () -> void
+  # @rbs &: () -> void
   # @rbs return: void
   def task: (String name, String description) { () -> void } -> void
 
@@ -105,16 +105,16 @@ module Bearings::Rake
   def input: (String path, Bearings::Kramdown::lexers lexers) -> [ Bearings::Pipeline::Input?, Array[Bearings::Problem] ]
 
   # @rbs path: String
-  # @rbs return: [Bearings::Manifest?, Array[Bearings::Problem]]
-  def manifest: (String path) -> [ Bearings::Manifest?, Array[Bearings::Problem] ]
+  # @rbs return: [Bearings::Manifests::Manifest?, Array[Bearings::Problem]]
+  def manifest: (String path) -> [ Bearings::Manifests::Manifest?, Array[Bearings::Problem] ]
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs return: Hash[String, String]
-  def sources: (Bearings::Manifest manifest) -> Hash[String, String]
+  def sources: (Bearings::Manifests::Manifest manifest) -> Hash[String, String]
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs return: Array[String]
-  def source_paths: (Bearings::Manifest manifest) -> Array[String]
+  def source_paths: (Bearings::Manifests::Manifest manifest) -> Array[String]
 
   # @rbs site: Bearings::Site
   # @rbs return: Hash[String, String]

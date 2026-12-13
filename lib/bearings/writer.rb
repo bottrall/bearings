@@ -20,7 +20,9 @@ module Bearings::Writer
   # @rbs files: Array[Bearings::OutputFile]
   # @rbs return: Array[Bearings::Problem]
   def duplicates(files)
-    files.map(&:path).tally.select { |_, count| count > 1 }.map do |path, count|
+    files.map(&:path).tally.filter_map do |path, count|
+      next unless count > 1
+
       Bearings::Problem.new(
         check: 'output',
         level: :error,
@@ -36,7 +38,6 @@ module Bearings::Writer
   # @rbs dir: String
   # @rbs return: void
   def write_all(files, dir)
-    # Before writing, so a stale file can't block a folder a new path needs (`guide` before `guide/index.html`).
     targets = files.to_h { |file| [File.join(dir, file.path), file] }
     remove_stale(targets.keys, dir)
     targets.each { |target, file| write(file, target) }

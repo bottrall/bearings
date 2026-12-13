@@ -5,7 +5,7 @@ require 'test_helper'
 describe Bearings::Images do
   def gif(width, height) = "GIF89a#{[width, height].pack('v2')}"
 
-  def image(src) = Bearings::Document::Image.new(src:, alt: 'Flow', line: 3)
+  def image(src) = Bearings::Documents::Image.new(src:, alt: 'Flow', line: 3)
 
   def page(slug, source_path, images)
     Bearings::Site::Page.new(
@@ -22,7 +22,7 @@ describe Bearings::Images do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title: '', headings: [], links: [], code_blocks: [], code_spans: [], images:, diagrams: [], body: ''
       ),
       extras: {}
@@ -31,7 +31,7 @@ describe Bearings::Images do
 
   def site(*pages)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
       ),
       version: nil,

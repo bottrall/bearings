@@ -7,7 +7,6 @@ module Bearings::Checks::Diagrams
 
   FRONTMATTER: Regexp
 
-  # Mermaid skips `%%` lines, comments and `%%{init: ...}%%` directives alike, so they may come before the type.
   TYPE: Regexp
 
   ACC_TITLE: Regexp
@@ -25,9 +24,9 @@ module Bearings::Checks::Diagrams
   private
 
   # @rbs file: String
-  # @rbs diagram: Bearings::Document::Diagram
+  # @rbs diagram: Bearings::Documents::Diagram
   # @rbs return: Array[Bearings::Problem]
-  def problems: (String file, Bearings::Document::Diagram diagram) -> Array[Bearings::Problem]
+  def problems: (String file, Bearings::Documents::Diagram diagram) -> Array[Bearings::Problem]
 
   # @rbs code: String
   # @rbs return: Array[finding]

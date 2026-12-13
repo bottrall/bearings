@@ -26,7 +26,7 @@ module Bearings::Checks::ConstantNames
 
   private
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs namespaces: Array[String]
   # @rbs declared: Set[String]
   # @rbs return: Array[reference]
@@ -36,7 +36,7 @@ module Bearings::Checks::ConstantNames
     spans = document.code_spans.map { |span| [Prism.parse(span.code).value, span.line] } #: Array[snippet]
     known = declared + examples.flat_map { |tree, _| definitions(tree, nil) }
     scopes = namespaces.map { |namespace| "#{namespace}::" }
-    [*examples, *spans].flat_map { |tree, first_line| references(tree, first_line) }.uniq.select do |name, _|
+    (examples + spans).flat_map { |tree, first_line| references(tree, first_line) }.uniq.select do |name, _|
       "#{name}::".start_with?(*scopes) && !known.include?(name)
     end
   end
@@ -77,7 +77,6 @@ module Bearings::Checks::ConstantNames
   # @rbs node: Prism::node
   # @rbs return: String?
   def path(node)
-    # A path with a dynamic part (`config::Agent`) or one the parser recovered (`Riffer::`) is not a name.
     node.slice[CONSTANT_PATH]
   end
 

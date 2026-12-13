@@ -31,7 +31,7 @@ describe Bearings::Pipeline do
     readme: nil,
     **manifest
   )
-    parsed = Bearings::Manifest::Parser.parse(manifest_yaml(**manifest), file: 'docs-site/manifest.yml')
+    parsed = Bearings::Manifests::Parser.parse(manifest_yaml(**manifest), file: 'docs-site/manifest.yml')
     sources = { 'docs/START.md' => source }
     site, = Bearings::Site.build(manifest: parsed, files: sources, markdown: Bearings::Kramdown)
     Bearings::Pipeline::Input.new(

@@ -11,8 +11,6 @@ GEMSPEC = 'bearings.gemspec'
 
 Bearings::Rake.install
 
-# bin/test passes TEST as a comma-separated list of files and globs, and
-# Rake::TestTask would read it as one glob, so it's taken out of ENV and split.
 requested_tests = ENV.delete('TEST')&.split(',')
 whole_suite = requested_tests.nil? && !ENV.key?('TESTOPTS')
 
@@ -24,9 +22,6 @@ Rake::TestTask.new(:test) do |t|
 end
 
 RuboCop::RakeTask.new(:lint) do |t|
-  # RuboCop also applies AllCops/Exclude from every .rubocop.yml above the
-  # project, so a checkout inside another one (a worktree under .claude/)
-  # would otherwise inspect nothing and pass.
   t.options = ['--ignore-parent-exclusion', *ENV.fetch('RUBOCOP_OPTS', '').split]
 end
 
@@ -42,19 +37,13 @@ task :build do
 
   Dir.mktmpdir('install', 'tmp') do |dir|
     gem_home = File.expand_path(dir)
-    # The empty GEM_HOME receives only the built gem; its dependencies resolve
-    # from the bundle's gem path, so --local never reaches the network.
     env = { 'GEM_HOME' => gem_home, 'GEM_PATH' => [gem_home, *Gem.path].join(File::PATH_SEPARATOR) }
-    # Eager loading fails on a file that needs one the gem doesn't ship. It
-    # skips bearings/rbs and bearings/rake, which Zeitwerk ignores, so those are
-    # required by name.
     check = <<~RUBY
       require 'bearings'
       spec = Gem.loaded_specs.fetch('bearings')
       abort "loaded \#{spec.full_gem_path}, not the built gem" unless spec.full_gem_path.start_with?(ENV['GEM_HOME'])
       Zeitwerk::Loader.eager_load_all
-      require 'bearings/rbs'
-      require 'bearings/rake'
+      Bearings::OPTIONAL_GEM_FEATURES.each { |feature| require feature }
       puts "loaded bearings \#{Bearings::VERSION} from the built gem"
     RUBY
     Bundler.with_unbundled_env do

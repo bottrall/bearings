@@ -3,7 +3,7 @@
 require 'test_helper'
 
 describe Bearings::Checks::Images do
-  def image(src, alt: 'Flow', line: 3) = Bearings::Document::Image.new(src:, alt:, line:)
+  def image(src, alt: 'Flow', line: 3) = Bearings::Documents::Image.new(src:, alt:, line:)
 
   def page(*images)
     Bearings::Site::Page.new(
@@ -20,7 +20,7 @@ describe Bearings::Checks::Images do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title: '', headings: [], links: [], code_blocks: [], code_spans: [], images:, diagrams: [], body: ''
       ),
       extras: {}
@@ -29,7 +29,7 @@ describe Bearings::Checks::Images do
 
   def site(*images)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
       ),
       version: nil,

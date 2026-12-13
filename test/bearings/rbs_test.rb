@@ -6,6 +6,15 @@ require 'bearings/rbs'
 describe Bearings::Rbs do
   def declared = Bearings::Rbs.declared(File.join(__dir__, '..', 'fixtures', 'rbs'))
 
+  describe 'requiring bearings/rbs' do
+    it 'loads the gem on its own' do
+      lib = File.expand_path('../../lib', __dir__)
+      script = 'require "bearings/rbs"; print Bearings::Report.name'
+
+      assert_equal 'Bearings::Report', IO.popen([RbConfig.ruby, '-I', lib, '-e', script], err: File::NULL, &:read)
+    end
+  end
+
   describe '.declared' do
     it 'names a declared class' do
       assert_includes declared, 'Riffer::Agent'

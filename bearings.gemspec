@@ -11,7 +11,6 @@ Gem::Specification.new do |spec|
   spec.summary = 'A themeless docs engine: plain markdown guides in, a checked static site and llms.txt out.'
   spec.homepage = 'https://github.com/bottrall/bearings'
   spec.license = 'MIT'
-  # Every Ruby that isn't end-of-life.
   spec.required_ruby_version = '>= 3.3'
 
   spec.metadata['homepage_uri'] = spec.homepage
@@ -20,8 +19,6 @@ Gem::Specification.new do |spec|
   spec.metadata['bug_tracker_uri'] = "#{spec.homepage}/issues"
   spec.metadata['rubygems_mfa_required'] = 'true'
 
-  # sig/_private ships too: RBS skips `_`-prefixed directories when the gem's
-  # signatures are loaded as a library, so its stubs stay private.
   spec.files = Dir['lib/**/*.rb', 'sig/**/*.rbs', 'README.md', 'CHANGELOG.md', 'LICENSE']
   spec.require_paths = ['lib']
 

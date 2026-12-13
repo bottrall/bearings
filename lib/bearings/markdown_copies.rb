@@ -7,7 +7,6 @@ module Bearings::MarkdownCopies
   #   type rewrite = [String, Integer, String]
 
   CODE_SPAN = /(?<!`)(?<ticks>`+)(?!`).*?(?<!`)\k<ticks>(?!`)/ #: Regexp
-  # A code span or an escaped bracket comes first so a link-shaped string inside one is matched, and kept, as written.
   INLINE = /(?<code>#{CODE_SPAN})|(?<escaped>\\\[[^\]\n]*\]\()|(?<lead>\]\([ \t]*<?)(?<destination>[^\s<>()]+)|(?<attribute>\s(?<source>#{Bearings::Images::SOURCE_URLS.keys.join('|')})=["'])(?<value>[^"'\n]*)/ #: Regexp
   DEFINITION = /\A(?<lead> {0,3}\[(?!\^)[^\]\n]+\]:[ \t]*<?)(?<destination>[^\s<>]+)/ #: Regexp
 
@@ -31,10 +30,10 @@ module Bearings::MarkdownCopies
     page.markdown_url.delete_prefix('/')
   end
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[Integer]
   def fenced(document)
-    [*document.code_blocks, *document.diagrams].flat_map do |block|
+    (document.code_blocks + document.diagrams).flat_map do |block|
       (block.line..(block.line + block.code.lines.count + 1)).to_a
     end
   end
@@ -59,7 +58,7 @@ module Bearings::MarkdownCopies
   end
 
   # @rbs source: String
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs rewrites: Array[rewrite]
   # @rbs return: String
   def copy(source, document, rewrites)
@@ -75,7 +74,7 @@ module Bearings::MarkdownCopies
   end
 
   # @rbs lines: Array[String]
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs return: Set[Integer]
   def breaks(lines, document)
     blank = lines.filter_map.with_index(1) { |line, number| number if line.strip.empty? }
@@ -131,8 +130,6 @@ module Bearings::MarkdownCopies
   # @rbs breaks: Set[Integer]
   # @rbs return: [String?, Array[rewrite]]
   def take(unused, destination, number, breaks)
-    # Each link or image kramdown found in this paragraph rewrites one destination; a copy in plain text
-    # stays as written.
     found = unused.index { |candidate, at, _| candidate == destination && same_paragraph?(at, number, breaks) }
     return [nil, unused] unless found
 

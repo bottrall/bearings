@@ -11,7 +11,7 @@ class Bearings::Kramdown::WithLexers
   end
 
   # @rbs source: String
-  # @rbs return: Bearings::Document?
+  # @rbs return: Bearings::Documents::Document?
   def document(source)
     Bearings::Kramdown.document(source, lexers: @lexers)
   end

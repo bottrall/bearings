@@ -1,4 +1,5 @@
 # Generated from lib/bearings.rb with RBS::Inline
 
 module Bearings
+  OPTIONAL_GEM_FEATURES: Array[String]
 end

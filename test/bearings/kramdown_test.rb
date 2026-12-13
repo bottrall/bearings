@@ -30,7 +30,7 @@ describe Bearings::Kramdown do
       assert_equal ['overview'], document("# Overview\n\n## Overview\n").headings.map(&:id)
     end
 
-    it 'gives an item in a table the line of its row' do
+    it 'gives an item in a table the line of its row, since kramdown parses each cell alone, from line 1' do
       assert_equal [6], document("# Title\n\n| a |\n| - |\n| b |\n| [c](c.md) |\n").links.map(&:line)
     end
 
@@ -64,7 +64,7 @@ describe Bearings::Kramdown do
       assert_equal %w[a.md b.md], document(source).links.map(&:href)
     end
 
-    it 'leaves out a heading in a footnote definition' do
+    it 'leaves out a heading in a footnote definition, which GFM gives no id' do
       assert_empty document("# Title\n\nText[^1]\n\n[^1]: Note\n\n    ## Inner\n").headings
     end
 
@@ -87,9 +87,9 @@ describe Bearings::Kramdown do
     it 'lists the headings with their level, kramdown id and line' do
       assert_equal(
         [
-          Bearings::Document::Heading.new(level: 2, id: 'install', line: 5),
-          Bearings::Document::Heading.new(level: 2, id: 'configure-the-manifest--guides', line: 13),
-          Bearings::Document::Heading.new(level: 2, id: 'install-1', line: 34)
+          Bearings::Documents::Heading.new(level: 2, id: 'install', line: 5),
+          Bearings::Documents::Heading.new(level: 2, id: 'configure-the-manifest--guides', line: 13),
+          Bearings::Documents::Heading.new(level: 2, id: 'install-1', line: 34)
         ],
         sample.headings
       )
@@ -102,9 +102,9 @@ describe Bearings::Kramdown do
     it 'lists the links with their href and line' do
       assert_equal(
         [
-          Bearings::Document::Link.new(href: 'MANIFEST.md#groups', line: 3),
-          Bearings::Document::Link.new(href: 'ORDER.md', line: 17),
-          Bearings::Document::Link.new(href: 'https://example.com/docs', line: 36)
+          Bearings::Documents::Link.new(href: 'MANIFEST.md#groups', line: 3),
+          Bearings::Documents::Link.new(href: 'ORDER.md', line: 17),
+          Bearings::Documents::Link.new(href: 'https://example.com/docs', line: 36)
         ],
         sample.links
       )
@@ -117,8 +117,8 @@ describe Bearings::Kramdown do
     it 'lists the fenced code blocks other than mermaid with their language, code and line' do
       assert_equal(
         [
-          Bearings::Document::CodeBlock.new(language: 'ruby', code: "gem 'bearings', '~> 0.1'\n", line: 7),
-          Bearings::Document::CodeBlock.new(language: 'json', code: %({ "title": "Docs" }\n), line: 30)
+          Bearings::Documents::CodeBlock.new(language: 'ruby', code: "gem 'bearings', '~> 0.1'\n", line: 7),
+          Bearings::Documents::CodeBlock.new(language: 'json', code: %({ "title": "Docs" }\n), line: 30)
         ],
         sample.code_blocks
       )
@@ -131,18 +131,18 @@ describe Bearings::Kramdown do
     it 'lists the code spans with their code and line' do
       assert_equal(
         [
-          Bearings::Document::CodeSpan.new(code: 'bundle install', line: 11),
-          Bearings::Document::CodeSpan.new(code: 'manifest', line: 13),
-          Bearings::Document::CodeSpan.new(code: 'groups', line: 17),
-          Bearings::Document::CodeSpan.new(code: 'title', line: 18),
-          Bearings::Document::CodeSpan.new(code: '# ', line: 21)
+          Bearings::Documents::CodeSpan.new(code: 'bundle install', line: 11),
+          Bearings::Documents::CodeSpan.new(code: 'manifest', line: 13),
+          Bearings::Documents::CodeSpan.new(code: 'groups', line: 17),
+          Bearings::Documents::CodeSpan.new(code: 'title', line: 18),
+          Bearings::Documents::CodeSpan.new(code: '# ', line: 21)
         ],
         sample.code_spans
       )
     end
 
     it 'lists the images with their src, alt text and line' do
-      assert_equal [Bearings::Document::Image.new(src: 'images/pipeline.png', alt: 'The build pipeline', line: 23)],
+      assert_equal [Bearings::Documents::Image.new(src: 'images/pipeline.png', alt: 'The build pipeline', line: 23)],
                    sample.images
     end
 
@@ -151,7 +151,7 @@ describe Bearings::Kramdown do
     end
 
     it 'lists a raw <img> with its src, alt text and line' do
-      assert_equal [Bearings::Document::Image.new(src: 'logo.png', alt: 'Logo', line: 3)],
+      assert_equal [Bearings::Documents::Image.new(src: 'logo.png', alt: 'Logo', line: 3)],
                    document(%(# Title\n\n<p align="center"><img src="logo.png" alt="Logo"></p>\n)).images
     end
 
@@ -186,21 +186,21 @@ describe Bearings::Kramdown do
       MD
 
       assert_equal(
-        [Bearings::Document::Image.new(src: 'dark.svg', alt: nil, line: 4),
-         Bearings::Document::Image.new(src: 'light.svg', alt: 'Light', line: 5)],
+        [Bearings::Documents::Image.new(src: 'dark.svg', alt: nil, line: 4),
+         Bearings::Documents::Image.new(src: 'light.svg', alt: 'Light', line: 5)],
         document(source).images
       )
     end
 
     it 'lists the mermaid fences as diagrams with their code and line' do
-      assert_equal [Bearings::Document::Diagram.new(code: "graph LR\n  guides --> site\n", line: 25)], sample.diagrams
+      assert_equal [Bearings::Documents::Diagram.new(code: "graph LR\n  guides --> site\n", line: 25)], sample.diagrams
     end
 
     it 'renders the body without the title line' do
       assert_equal fixture('sample.html'), sample.body
     end
 
-    it 'leaves a marked blockquote nested in another block as a blockquote' do
+    it 'leaves a marked blockquote nested in another block as is, since GitHub renders alerts only at the top' do
       assert_includes body("- > [!NOTE]\n  > Read this.\n"), '<blockquote>'
     end
 
