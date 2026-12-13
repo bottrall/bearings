@@ -3,23 +3,23 @@
 require 'test_helper'
 
 describe Bearings::MarkdownCopies do
-  def link(href, line = 3) = Bearings::Document::Link.new(href:, line:)
+  def link(href, line = 3) = Bearings::Documents::Link.new(href:, line:)
 
-  def image(src, line = 3) = Bearings::Document::Image.new(src:, alt: 'Logo', line:)
+  def image(src, line = 3) = Bearings::Documents::Image.new(src:, alt: 'Logo', line:)
 
-  def code(code, line) = Bearings::Document::CodeBlock.new(language: nil, code:, line:)
+  def code(code, line) = Bearings::Documents::CodeBlock.new(language: nil, code:, line:)
 
-  def diagram(code, line) = Bearings::Document::Diagram.new(code:, line:)
+  def diagram(code, line) = Bearings::Documents::Diagram.new(code:, line:)
 
   def document(items)
-    Bearings::Document.new(
+    Bearings::Documents::Document.new(
       title: '',
       headings: [],
-      links: items.grep(Bearings::Document::Link),
-      code_blocks: items.grep(Bearings::Document::CodeBlock),
+      links: items.grep(Bearings::Documents::Link),
+      code_blocks: items.grep(Bearings::Documents::CodeBlock),
       code_spans: [],
-      images: items.grep(Bearings::Document::Image),
-      diagrams: items.grep(Bearings::Document::Diagram),
+      images: items.grep(Bearings::Documents::Image),
+      diagrams: items.grep(Bearings::Documents::Diagram),
       body: ''
     )
   end
@@ -46,7 +46,7 @@ describe Bearings::MarkdownCopies do
 
   def site(pages, url)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url:, repo: nil, version: nil, namespaces: []
       ),
       version: nil,

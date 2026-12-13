@@ -14,11 +14,11 @@ module Bearings::Checks::ConstantNames
 
   private
 
-  # @rbs document: Bearings::Document
+  # @rbs document: Bearings::Documents::Document
   # @rbs namespaces: Array[String]
   # @rbs declared: Set[String]
   # @rbs return: Array[reference]
-  def undeclared: (Bearings::Document document, Array[String] namespaces, Set[String] declared) -> Array[reference]
+  def undeclared: (Bearings::Documents::Document document, Array[String] namespaces, Set[String] declared) -> Array[reference]
 
   # @rbs node: Prism::node
   # @rbs scope: String?

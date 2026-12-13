@@ -55,6 +55,7 @@ module Bearings::Server
     drain_headers_so_closing_does_not_reset(client)
     client.write(response(request, root))
   rescue IOError, SystemCallError
+    nil
   ensure
     client.close
   end

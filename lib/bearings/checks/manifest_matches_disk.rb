@@ -3,7 +3,7 @@
 module Bearings::Checks::ManifestMatchesDisk
   extend self
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs paths: Array[String]
   # @rbs return: Array[Bearings::Problem]
   def call(manifest:, paths:)
@@ -19,7 +19,9 @@ module Bearings::Checks::ManifestMatchesDisk
   # @rbs return: Array[Bearings::Problem]
   def unlisted(paths, watch, sources)
     folders = watch.map { |folder| "#{folder.delete_suffix('/')}/" }
-    (paths - sources).select { |path| path.end_with?('.md') && path.start_with?(*folders) }.map do |path|
+    (paths - sources).filter_map do |path|
+      next unless path.end_with?('.md') && path.start_with?(*folders)
+
       Bearings::Problem.new(
         check: 'unlisted',
         level: :error,
@@ -31,10 +33,12 @@ module Bearings::Checks::ManifestMatchesDisk
     end
   end
 
-  # @rbs pages: Array[Bearings::Manifest::Page]
+  # @rbs pages: Array[Bearings::Manifests::Page]
   # @rbs return: Array[Bearings::Problem]
   def undescribed(pages)
-    pages.select { |page| page.description.to_s.strip.empty? }.map do |page|
+    pages.filter_map do |page|
+      next unless page.description.to_s.strip.empty?
+
       Bearings::Problem.new(
         check: 'description',
         level: :error,

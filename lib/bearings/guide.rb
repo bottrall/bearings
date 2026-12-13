@@ -6,7 +6,7 @@ module Bearings::Guide
   # @rbs file: String
   # @rbs source: String
   # @rbs markdown: Bearings::_Markdown
-  # @rbs return: Bearings::Document | Bearings::Problem
+  # @rbs return: Bearings::Documents::Document | Bearings::Problem
   def parse(file, source, markdown)
     markdown.document(source) || untitled(file)
   end

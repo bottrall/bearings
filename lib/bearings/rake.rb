@@ -68,7 +68,7 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &problems: () -> Array[Bearings::Problem]
+  # @rbs &: () -> Array[Bearings::Problem]
   # @rbs return: void
   def define(name, description, &)
     task(name, description) { finish(yield, ENV.fetch('FORMAT', nil)) }
@@ -76,7 +76,7 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &action: () -> void
+  # @rbs &: () -> void
   # @rbs return: void
   def task(name, description, &)
     ::Rake.application.last_description = description
@@ -90,7 +90,7 @@ module Bearings::Rake
   # @rbs return: Array[Bearings::Problem]
   def build(path, outputs, checks, lexers)
     files, problems = render(path, outputs, checks, lexers)
-    files ? [*problems, *Bearings::Writer.call(files, SITE)] : problems
+    files ? problems + Bearings::Writer.call(files, SITE) : problems
   end
 
   # @rbs path: String
@@ -119,7 +119,7 @@ module Bearings::Rake
   # @rbs return: void
   def rebuild(path, outputs, lexers)
     files, found = render(path, outputs, [], lexers)
-    problems = files && !Bearings::Report.failed?(found) ? [*found, *Bearings::Writer.call(files, SITE)] : found
+    problems = files && !Bearings::Report.failed?(found) ? found + Bearings::Writer.call(files, SITE) : found
     puts Bearings::Report.text(problems) if problems.any?
     puts Bearings::Report.failed?(problems) ? FAILED : "Built #{SITE}/"
   rescue StandardError, ScriptError => e
@@ -136,7 +136,7 @@ module Bearings::Rake
     return [nil, problems] unless input
 
     files, found = Bearings::Pipeline.call(input, outputs:, checks:)
-    [files, [*problems, *found]]
+    [files, problems + found]
   end
 
   # @rbs path: String
@@ -144,13 +144,13 @@ module Bearings::Rake
   # @rbs return: Hash[String, Time?]
   def listing(path, before)
     manifest, = manifest(path)
-    named = manifest ? [*source_paths(manifest), *watched(manifest.watch)] : [] #: Array[String]
-    listed = [*named, *assets(File.dirname(path), []).values.map(&:to_s)]
-    known = mtimes([*before.keys, *listed])
+    named = manifest ? source_paths(manifest) + watched(manifest.watch) : [] #: Array[String]
+    listed = named + assets(File.dirname(path), []).values.map(&:to_s)
+    known = mtimes(before.keys + listed)
     return known if !manifest || known == before
 
     site, = Bearings::Site.build(manifest:, files: sources(manifest), markdown: Bearings::Kramdown)
-    mtimes([*listed, *Bearings::Images.paths(site)])
+    mtimes(listed + Bearings::Images.paths(site))
   rescue StandardError
     known || before
   end
@@ -170,7 +170,7 @@ module Bearings::Rake
     return problems unless manifest
 
     site, built = Bearings::Site.build(manifest:, files: sources(manifest), markdown: Bearings::Kramdown)
-    [*built, *Bearings::Checks::ExternalLinks.call(site, http)]
+    built + Bearings::Checks::ExternalLinks.call(site, http)
   end
 
   # @rbs path: String
@@ -211,25 +211,25 @@ module Bearings::Rake
       readme:,
       readme_paths: readme_paths(readme)
     )
-    [input, [*built, *required.reject { |template| File.file?(template) }.map { |template| no_template(template) }]]
+    [input, built + required.reject { |template| File.file?(template) }.map { |template| no_template(template) }]
   end
 
   # @rbs path: String
-  # @rbs return: [Bearings::Manifest?, Array[Bearings::Problem]]
+  # @rbs return: [Bearings::Manifests::Manifest?, Array[Bearings::Problem]]
   def manifest(path)
     return [nil, [no_manifest(path)]] unless File.file?(path)
 
-    manifest = Bearings::Manifest::Parser.parse(File.read(path), file: path)
+    manifest = Bearings::Manifests::Parser.parse(File.read(path), file: path)
     manifest.is_a?(Array) ? [nil, manifest] : [manifest, []]
   end
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs return: Hash[String, String]
   def sources(manifest)
     source_paths(manifest).select { |path| File.file?(path) }.to_h { |path| [path, File.read(path)] }
   end
 
-  # @rbs manifest: Bearings::Manifest
+  # @rbs manifest: Bearings::Manifests::Manifest
   # @rbs return: Array[String]
   def source_paths(manifest)
     [*manifest.groups.flat_map(&:pages).map(&:source), manifest.site.version].compact

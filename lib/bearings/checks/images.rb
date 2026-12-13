@@ -15,13 +15,13 @@ module Bearings::Checks::Images
     problems = site.pages.flat_map do |page|
       page.document.images.flat_map { |image| shown(page.source_path, image, images, limit_kb) }
     end.uniq
-    [*problems, *unused(watched, Bearings::Images.paths(site))]
+    problems + unused(watched, Bearings::Images.paths(site))
   end
 
   private
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs images: Hash[String, String]
   # @rbs limit_kb: Integer
   # @rbs return: Array[Bearings::Problem]
@@ -41,7 +41,9 @@ module Bearings::Checks::Images
   # @rbs used: Array[String]
   # @rbs return: Array[Bearings::Problem]
   def unused(watched, used)
-    (watched - used).select { |path| EXTENSIONS.include?(File.extname(path).downcase) }.map do |path|
+    (watched - used).filter_map do |path|
+      next unless EXTENSIONS.include?(File.extname(path).downcase)
+
       problem(
         level: :error,
         file: path,
@@ -53,7 +55,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs return: Bearings::Problem
   def undescribed(file, image)
     problem(
@@ -66,7 +68,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs path: String
   # @rbs return: Bearings::Problem
   def missing(file, image, path)
@@ -80,7 +82,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs size_kb: Integer
   # @rbs limit_kb: Integer
   # @rbs return: Bearings::Problem
@@ -95,7 +97,7 @@ module Bearings::Checks::Images
   end
 
   # @rbs file: String
-  # @rbs image: Bearings::Document::Image
+  # @rbs image: Bearings::Documents::Image
   # @rbs return: Bearings::Problem
   def remote(file, image)
     problem(

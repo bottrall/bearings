@@ -18,7 +18,7 @@ describe Bearings::SearchIndex do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title: slug.capitalize,
         headings:,
         links: [],
@@ -34,7 +34,7 @@ describe Bearings::SearchIndex do
 
   def site(*pages)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
       ),
       version: nil,
@@ -121,7 +121,7 @@ describe Bearings::SearchIndex do
 
     it 'anchors each section at the id the page gives its heading' do
       headings = %w[install install-1].map.with_index(2) do |id, line|
-        Bearings::Document::Heading.new(level: 2, id:, line:)
+        Bearings::Documents::Heading.new(level: 2, id:, line:)
       end
       body = headings.map { |heading| %(<h2 id="#{heading.id}">Install</h2>\n) }.join
 

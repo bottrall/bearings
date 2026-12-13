@@ -8,6 +8,6 @@ class Bearings::Kramdown::WithLexers
   def initialize: (lexers: Bearings::Kramdown::lexers) -> void
 
   # @rbs source: String
-  # @rbs return: Bearings::Document?
-  def document: (String source) -> Bearings::Document?
+  # @rbs return: Bearings::Documents::Document?
+  def document: (String source) -> Bearings::Documents::Document?
 end

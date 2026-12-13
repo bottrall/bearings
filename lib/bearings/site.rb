@@ -1,10 +1,16 @@
 # frozen_string_literal: true
 
 class Bearings::Site
+  Group = Data.define(
+    :label, #: String
+    :pages, #: Array[Bearings::Site::Page]
+    :extras #: Hash[String, untyped]
+  )
+
   ASSIGNED_VERSION = /\bVERSION\s*=\s*['"]([^'"]+)['"]/ #: Regexp
 
   # @dynamic details
-  attr_reader :details #: Bearings::Manifest::Site
+  attr_reader :details #: Bearings::Manifests::Site
   # @dynamic version
   attr_reader :version #: String?
   # @dynamic groups
@@ -12,7 +18,7 @@ class Bearings::Site
   # @dynamic pages
   attr_reader :pages #: Array[Bearings::Site::Page]
 
-  # @rbs details: Bearings::Manifest::Site
+  # @rbs details: Bearings::Manifests::Site
   # @rbs version: String?
   # @rbs groups: Array[Bearings::Site::Group]
   # @rbs pages: Array[Bearings::Site::Page]
@@ -26,17 +32,17 @@ class Bearings::Site
   end
 
   class << self
-    # @rbs manifest: Bearings::Manifest
+    # @rbs manifest: Bearings::Manifests::Manifest
     # @rbs files: Hash[String, String]
     # @rbs markdown: Bearings::_Markdown
     # @rbs return: [Bearings::Site, Array[Bearings::Problem]]
     def build(manifest:, files:, markdown:)
       version = read_version(manifest.site.version, files)
-      listed = manifest.groups.flat_map { |group| group.pages.map { |entry| [group.label, entry] } } #: Array[[String, Bearings::Manifest::Page]]
+      listed = manifest.groups.flat_map { |group| group.pages.map { |entry| [group.label, entry] } } #: Array[[String, Bearings::Manifests::Page]]
       entries = listed.map(&:last)
       numbers = chapter_numbers(entries.map(&:source))
       documents = entries.to_h { |entry| [entry.source, document(entry.source, files, markdown)] }
-      found = documents.select { |_, document| document.is_a?(Bearings::Document) } #: Hash[String, Bearings::Document]
+      found = documents.select { |_, document| document.is_a?(Bearings::Documents::Document) } #: Hash[String, Bearings::Documents::Document]
       kept = listed.select { |_, entry| found.key?(entry.source) }
       neighbours = adjacent(kept.map { |_, entry| entry.slug })
       pages = kept.map do |label, entry|
@@ -88,7 +94,7 @@ class Bearings::Site
     # @rbs source: String
     # @rbs files: Hash[String, String]
     # @rbs markdown: Bearings::_Markdown
-    # @rbs return: Bearings::Document | Bearings::Problem
+    # @rbs return: Bearings::Documents::Document | Bearings::Problem
     def document(source, files, markdown)
       text = files.fetch(source, nil)
       text ? Bearings::Guide.parse(source, text, markdown) : missing(source)
@@ -100,11 +106,11 @@ class Bearings::Site
       slugs.zip([nil, *slugs], slugs.drop(1)).to_h { |slug, previous, following| [slug, [previous, following]] }
     end
 
-    # @rbs entry: Bearings::Manifest::Page
+    # @rbs entry: Bearings::Manifests::Page
     # @rbs label: String
     # @rbs num: String
-    # @rbs site: Bearings::Manifest::Site
-    # @rbs document: Bearings::Document
+    # @rbs site: Bearings::Manifests::Site
+    # @rbs document: Bearings::Documents::Document
     # @rbs neighbours: [String?, String?]
     # @rbs return: Bearings::Site::Page
     def page(entry, label, num, site, document, neighbours)
@@ -148,7 +154,7 @@ class Bearings::Site
       "#{base.delete_suffix('/')}/#{path}" if base
     end
 
-    # @rbs listed: Array[Bearings::Manifest::Group]
+    # @rbs listed: Array[Bearings::Manifests::Group]
     # @rbs pages: Array[Bearings::Site::Page]
     # @rbs return: Array[Bearings::Site::Group]
     def groups(listed, pages)

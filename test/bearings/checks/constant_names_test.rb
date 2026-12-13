@@ -5,12 +5,12 @@ require 'test_helper'
 describe Bearings::Checks::ConstantNames do
   def declared = Set['Riffer', 'Riffer::Agent', 'Riffer::Providers::Anthropic']
 
-  def block(code, language: 'ruby', line: 10) = Bearings::Document::CodeBlock.new(language:, code:, line:)
+  def block(code, language: 'ruby', line: 10) = Bearings::Documents::CodeBlock.new(language:, code:, line:)
 
-  def span(code, line: 5) = Bearings::Document::CodeSpan.new(code:, line:)
+  def span(code, line: 5) = Bearings::Documents::CodeSpan.new(code:, line:)
 
   def page(source_path, code_blocks: [], code_spans: [])
-    document = Bearings::Document.new(
+    document = Bearings::Documents::Document.new(
       title: 'Agents', headings: [], links: [], code_blocks:, code_spans:, images: [], diagrams: [], body: ''
     )
     Bearings::Site::Page.new(
@@ -34,7 +34,7 @@ describe Bearings::Checks::ConstantNames do
 
   def site(pages, namespaces)
     Bearings::Site.new(
-      details: Bearings::Manifest::Site.new(
+      details: Bearings::Manifests::Site.new(
         name: 'Riffer', summary: nil, url: nil, repo: nil, version: nil, namespaces:
       ),
       version: nil,

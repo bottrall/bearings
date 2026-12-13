@@ -17,12 +17,12 @@ module Bearings::Kramdown
 
   # @rbs source: String
   # @rbs lexers: lexers
-  # @rbs return: Bearings::Document?
-  def document: (String source, ?lexers: lexers) -> Bearings::Document?
+  # @rbs return: Bearings::Documents::Document?
+  def document: (String source, ?lexers: lexers) -> Bearings::Documents::Document?
 
   # @rbs source: String
-  # @rbs return: Bearings::Document
-  def whole: (String source) -> Bearings::Document
+  # @rbs return: Bearings::Documents::Document
+  def whole: (String source) -> Bearings::Documents::Document
 
   private
 
@@ -30,8 +30,8 @@ module Bearings::Kramdown
   # @rbs title: String
   # @rbs title_line: Integer?
   # @rbs lexers: lexers
-  # @rbs return: Bearings::Document
-  def parse: (String source, String title, Integer? title_line, lexers lexers) -> Bearings::Document
+  # @rbs return: Bearings::Documents::Document
+  def parse: (String source, String title, Integer? title_line, lexers lexers) -> Bearings::Documents::Document
 
   # @rbs parsed: ::Kramdown::Document
   # @rbs lexers: lexers
@@ -92,33 +92,33 @@ module Bearings::Kramdown
   def in_source: (Array[located] elements, Integer title_line) -> Array[located]
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Heading]
-  def headings: (Array[located] elements) -> Array[Bearings::Document::Heading]
+  # @rbs return: Array[Bearings::Documents::Heading]
+  def headings: (Array[located] elements) -> Array[Bearings::Documents::Heading]
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Link]
-  def links: (Array[located] elements) -> Array[Bearings::Document::Link]
+  # @rbs return: Array[Bearings::Documents::Link]
+  def links: (Array[located] elements) -> Array[Bearings::Documents::Link]
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::CodeBlock]
-  def code_blocks: (Array[located] elements) -> Array[Bearings::Document::CodeBlock]
+  # @rbs return: Array[Bearings::Documents::CodeBlock]
+  def code_blocks: (Array[located] elements) -> Array[Bearings::Documents::CodeBlock]
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::CodeSpan]
-  def code_spans: (Array[located] elements) -> Array[Bearings::Document::CodeSpan]
+  # @rbs return: Array[Bearings::Documents::CodeSpan]
+  def code_spans: (Array[located] elements) -> Array[Bearings::Documents::CodeSpan]
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Image]
-  def images: (Array[located] elements) -> Array[Bearings::Document::Image]
+  # @rbs return: Array[Bearings::Documents::Image]
+  def images: (Array[located] elements) -> Array[Bearings::Documents::Image]
 
   # @rbs element: ::Kramdown::Element
   # @rbs line: Integer
-  # @rbs return: Array[Bearings::Document::Image]
-  def html_images: (::Kramdown::Element element, Integer line) -> Array[Bearings::Document::Image]
+  # @rbs return: Array[Bearings::Documents::Image]
+  def html_images: (::Kramdown::Element element, Integer line) -> Array[Bearings::Documents::Image]
 
   # @rbs elements: Array[located]
-  # @rbs return: Array[Bearings::Document::Diagram]
-  def diagrams: (Array[located] elements) -> Array[Bearings::Document::Diagram]
+  # @rbs return: Array[Bearings::Documents::Diagram]
+  def diagrams: (Array[located] elements) -> Array[Bearings::Documents::Diagram]
 
   # @rbs element: ::Kramdown::Element
   # @rbs return: bool

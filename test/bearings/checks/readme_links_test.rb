@@ -18,7 +18,7 @@ describe Bearings::Checks::ReadmeLinks do
       edit_url: nil,
       previous_slug: nil,
       next_slug: nil,
-      document: Bearings::Document.new(
+      document: Bearings::Documents::Document.new(
         title: 'Guide', headings: [], links: [], code_blocks: [], code_spans: [], images: [], diagrams: [], body: ''
       ),
       extras: {}
@@ -26,7 +26,7 @@ describe Bearings::Checks::ReadmeLinks do
   end
 
   def guide_site
-    details = Bearings::Manifest::Site.new(
+    details = Bearings::Manifests::Site.new(
       name: 'Bearings', summary: nil, url: nil, repo: nil, version: nil, namespaces: []
     )
     Bearings::Site.new(details:, version: nil, groups: [], pages: [page('a', 'docs/A.md')])

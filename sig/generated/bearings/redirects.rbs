@@ -3,17 +3,17 @@
 module Bearings::Redirects
   type issue = [ String, String ]
 
-  # @rbs redirects: Array[Bearings::Manifest::Redirect]
+  # @rbs redirects: Array[Bearings::Manifests::Redirect]
   # @rbs url: String?
   # @rbs return: Array[Bearings::OutputFile]
-  def files: (Array[Bearings::Manifest::Redirect] redirects, String? url) -> Array[Bearings::OutputFile]
+  def files: (Array[Bearings::Manifests::Redirect] redirects, String? url) -> Array[Bearings::OutputFile]
 
-  # @rbs redirects: Array[Bearings::Manifest::Redirect]
+  # @rbs redirects: Array[Bearings::Manifests::Redirect]
   # @rbs site: Bearings::Site
   # @rbs paths: Array[String]
   # @rbs file: String
   # @rbs return: Array[Bearings::Problem]
-  def problems: (Array[Bearings::Manifest::Redirect] redirects, Bearings::Site site, paths: Array[String], file: String) -> Array[Bearings::Problem]
+  def problems: (Array[Bearings::Manifests::Redirect] redirects, Bearings::Site site, paths: Array[String], file: String) -> Array[Bearings::Problem]
 
   private
 
@@ -31,14 +31,14 @@ module Bearings::Redirects
   # @rbs return: String
   def stub: (String to, String canonical) -> String
 
-  # @rbs redirect: Bearings::Manifest::Redirect
+  # @rbs redirect: Bearings::Manifests::Redirect
   # @rbs existing: Array[String]
   # @rbs return: issue?
-  def replacing: (Bearings::Manifest::Redirect redirect, Array[String] existing) -> issue?
+  def replacing: (Bearings::Manifests::Redirect redirect, Array[String] existing) -> issue?
 
-  # @rbs redirect: Bearings::Manifest::Redirect
+  # @rbs redirect: Bearings::Manifests::Redirect
   # @rbs existing: Array[String]
-  # @rbs stubs: Hash[String, Bearings::Manifest::Redirect]
+  # @rbs stubs: Hash[String, Bearings::Manifests::Redirect]
   # @rbs return: issue?
-  def targeting: (Bearings::Manifest::Redirect redirect, Array[String] existing, Hash[String, Bearings::Manifest::Redirect] stubs) -> issue?
+  def targeting: (Bearings::Manifests::Redirect redirect, Array[String] existing, Hash[String, Bearings::Manifests::Redirect] stubs) -> issue?
 end

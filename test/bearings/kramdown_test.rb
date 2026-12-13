@@ -87,9 +87,9 @@ describe Bearings::Kramdown do
     it 'lists the headings with their level, kramdown id and line' do
       assert_equal(
         [
-          Bearings::Document::Heading.new(level: 2, id: 'install', line: 5),
-          Bearings::Document::Heading.new(level: 2, id: 'configure-the-manifest--guides', line: 13),
-          Bearings::Document::Heading.new(level: 2, id: 'install-1', line: 34)
+          Bearings::Documents::Heading.new(level: 2, id: 'install', line: 5),
+          Bearings::Documents::Heading.new(level: 2, id: 'configure-the-manifest--guides', line: 13),
+          Bearings::Documents::Heading.new(level: 2, id: 'install-1', line: 34)
         ],
         sample.headings
       )
@@ -102,9 +102,9 @@ describe Bearings::Kramdown do
     it 'lists the links with their href and line' do
       assert_equal(
         [
-          Bearings::Document::Link.new(href: 'MANIFEST.md#groups', line: 3),
-          Bearings::Document::Link.new(href: 'ORDER.md', line: 17),
-          Bearings::Document::Link.new(href: 'https://example.com/docs', line: 36)
+          Bearings::Documents::Link.new(href: 'MANIFEST.md#groups', line: 3),
+          Bearings::Documents::Link.new(href: 'ORDER.md', line: 17),
+          Bearings::Documents::Link.new(href: 'https://example.com/docs', line: 36)
         ],
         sample.links
       )
@@ -117,8 +117,8 @@ describe Bearings::Kramdown do
     it 'lists the fenced code blocks other than mermaid with their language, code and line' do
       assert_equal(
         [
-          Bearings::Document::CodeBlock.new(language: 'ruby', code: "gem 'bearings', '~> 0.1'\n", line: 7),
-          Bearings::Document::CodeBlock.new(language: 'json', code: %({ "title": "Docs" }\n), line: 30)
+          Bearings::Documents::CodeBlock.new(language: 'ruby', code: "gem 'bearings', '~> 0.1'\n", line: 7),
+          Bearings::Documents::CodeBlock.new(language: 'json', code: %({ "title": "Docs" }\n), line: 30)
         ],
         sample.code_blocks
       )
@@ -131,18 +131,18 @@ describe Bearings::Kramdown do
     it 'lists the code spans with their code and line' do
       assert_equal(
         [
-          Bearings::Document::CodeSpan.new(code: 'bundle install', line: 11),
-          Bearings::Document::CodeSpan.new(code: 'manifest', line: 13),
-          Bearings::Document::CodeSpan.new(code: 'groups', line: 17),
-          Bearings::Document::CodeSpan.new(code: 'title', line: 18),
-          Bearings::Document::CodeSpan.new(code: '# ', line: 21)
+          Bearings::Documents::CodeSpan.new(code: 'bundle install', line: 11),
+          Bearings::Documents::CodeSpan.new(code: 'manifest', line: 13),
+          Bearings::Documents::CodeSpan.new(code: 'groups', line: 17),
+          Bearings::Documents::CodeSpan.new(code: 'title', line: 18),
+          Bearings::Documents::CodeSpan.new(code: '# ', line: 21)
         ],
         sample.code_spans
       )
     end
 
     it 'lists the images with their src, alt text and line' do
-      assert_equal [Bearings::Document::Image.new(src: 'images/pipeline.png', alt: 'The build pipeline', line: 23)],
+      assert_equal [Bearings::Documents::Image.new(src: 'images/pipeline.png', alt: 'The build pipeline', line: 23)],
                    sample.images
     end
 
@@ -151,7 +151,7 @@ describe Bearings::Kramdown do
     end
 
     it 'lists a raw <img> with its src, alt text and line' do
-      assert_equal [Bearings::Document::Image.new(src: 'logo.png', alt: 'Logo', line: 3)],
+      assert_equal [Bearings::Documents::Image.new(src: 'logo.png', alt: 'Logo', line: 3)],
                    document(%(# Title\n\n<p align="center"><img src="logo.png" alt="Logo"></p>\n)).images
     end
 
@@ -186,14 +186,14 @@ describe Bearings::Kramdown do
       MD
 
       assert_equal(
-        [Bearings::Document::Image.new(src: 'dark.svg', alt: nil, line: 4),
-         Bearings::Document::Image.new(src: 'light.svg', alt: 'Light', line: 5)],
+        [Bearings::Documents::Image.new(src: 'dark.svg', alt: nil, line: 4),
+         Bearings::Documents::Image.new(src: 'light.svg', alt: 'Light', line: 5)],
         document(source).images
       )
     end
 
     it 'lists the mermaid fences as diagrams with their code and line' do
-      assert_equal [Bearings::Document::Diagram.new(code: "graph LR\n  guides --> site\n", line: 25)], sample.diagrams
+      assert_equal [Bearings::Documents::Diagram.new(code: "graph LR\n  guides --> site\n", line: 25)], sample.diagrams
     end
 
     it 'renders the body without the title line' do
