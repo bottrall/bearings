@@ -32,9 +32,10 @@ module Bearings::HtmlPages
     template = compile(layout)
     compiled = partials.transform_values { |partial| compile(partial) }
     drawn = draw(site.pages, diagram_renderer)
+    not_found_page = not_found ? [site_file(site, not_found, '404.html', compiled)] : [] #: Array[Bearings::OutputFile]
     files = [
       site_file(site, landing, 'index.html', compiled),
-      *[not_found].compact.map { |source| site_file(site, source, '404.html', compiled) },
+      *not_found_page,
       *site.pages.map do |page|
         html = render(template, page_values(page, site, by_source, by_slug, images, drawn), compiled)
         Bearings::OutputFile.new(path: path(page), content: html)

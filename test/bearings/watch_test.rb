@@ -5,41 +5,43 @@ require 'test_helper'
 describe Bearings::Watch do
   def at(seconds) = Time.at(seconds)
 
-  def changes(*listings, events: [], given: [])
+  def changes(*listings) = watched(*listings).first
+
+  def watched(*listings)
     queue = listings.each
+    events = []
+    given = []
     listing = lambda do |before|
       events << :list
       given << before
       queue.next
     end
-    Bearings::Watch.changes(listing:, wait: -> { events << :wait })
+    [Bearings::Watch.changes(listing:, wait: -> { events << :wait }), events, given]
   end
 
   describe '.changes' do
     it 'takes the first listing when it is made' do
-      events = []
-      changes({}, events:)
+      _, events, = watched({})
 
       assert_equal [:list], events
     end
 
     it 'gives the first listing an empty listing before it' do
-      given = []
-      changes({}, given:)
+      _, _, given = watched({})
 
       assert_equal [{}], given
     end
 
     it 'waits before each listing after the first' do
-      events = []
-      changes({ 'a.md' => at(1) }, { 'a.md' => at(2) }, { 'a.md' => at(3) }, events:).first(2)
+      changes, events, = watched({ 'a.md' => at(1) }, { 'a.md' => at(2) }, { 'a.md' => at(3) })
+      changes.first(2)
 
       assert_equal %i[list wait list wait list], events
     end
 
     it 'gives each listing after the first the listing before it' do
-      given = []
-      changes({ 'a.md' => at(1) }, { 'a.md' => at(2) }, given:).first
+      changes, _, given = watched({ 'a.md' => at(1) }, { 'a.md' => at(2) })
+      changes.first
 
       assert_equal [{}, { 'a.md' => at(1) }], given
     end

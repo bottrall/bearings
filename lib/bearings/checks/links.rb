@@ -30,13 +30,14 @@ module Bearings::Checks::Links
     contents = files.to_h { |file| [file.path, file.content] }
     texts = contents.select { |_, content| content.is_a?(String) } #: Hash[String, String]
     guides = site.pages.to_h { |page| [page.source_path, page] }
-    references = [
-      *site.pages.flat_map { |page| in_page(page, texts, guides, sources.fetch(page.source_path, ''), layout_file) },
-      *site.pages.flat_map { |page| in_copy(page, texts, markdown) },
-      *in_html('index.html', texts).map { |href| ['index.html', href, landing_file, 1] },
-      *in_html('404.html', texts).map { |href| ['404.html', href, not_found_file, 1] },
-      *in_markdown('llms.txt', texts, markdown).map { |href, _| ['llms.txt', href, manifest_file, 1] }
-    ] #: Array[reference]
+    in_pages = site.pages.flat_map do |page|
+      in_page(page, texts, guides, sources.fetch(page.source_path, ''), layout_file)
+    end
+    references = in_pages +
+                 site.pages.flat_map { |page| in_copy(page, texts, markdown) } +
+                 in_html('index.html', texts).map { |href| ['index.html', href, landing_file, 1] } +
+                 in_html('404.html', texts).map { |href| ['404.html', href, not_found_file, 1] } +
+                 in_markdown('llms.txt', texts, markdown).map { |href, _| ['llms.txt', href, manifest_file, 1] } #: Array[reference]
     base = site.details.url&.delete_suffix('/')
     images = Set.new(site.pages.flat_map { |page| images(page) })
     references.filter_map { |reference| problem(reference, contents, texts, base, images) }.uniq
@@ -45,10 +46,9 @@ module Bearings::Checks::Links
   # @rbs document: Bearings::Document
   # @rbs return: Array[located]
   def written(document)
-    [
-      *document.links.map { |link| [link.href, link.line] },
-      *document.images.map { |image| [image.src, image.line] }
-    ]
+    links = document.links.map { |link| [link.href, link.line] } #: Array[located]
+    images = document.images.map { |image| [image.src, image.line] } #: Array[located]
+    links + images
   end
 
   # @rbs source: String
