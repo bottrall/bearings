@@ -69,7 +69,7 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &problems: () -> Array[Bearings::Problem]
+  # @rbs &: () -> Array[Bearings::Problem]
   # @rbs return: void
   def define(name, description, &)
     task(name, description) { finish(yield, ENV.fetch('FORMAT', nil)) }
@@ -77,7 +77,7 @@ module Bearings::Rake
 
   # @rbs name: String
   # @rbs description: String
-  # @rbs &action: () -> void
+  # @rbs &: () -> void
   # @rbs return: void
   def task(name, description, &)
     ::Rake.application.last_description = description
@@ -91,7 +91,7 @@ module Bearings::Rake
   # @rbs return: Array[Bearings::Problem]
   def build(path, outputs, checks, lexers)
     files, problems = render(path, outputs, checks, lexers)
-    files ? [*problems, *Bearings::Writer.call(files, SITE)] : problems
+    files ? problems + Bearings::Writer.call(files, SITE) : problems
   end
 
   # @rbs path: String
@@ -122,7 +122,7 @@ module Bearings::Rake
   # @rbs return: void
   def rebuild(path, outputs, lexers)
     files, found = render(path, outputs, [], lexers)
-    problems = files && !Bearings::Report.failed?(found) ? [*found, *Bearings::Writer.call(files, SITE)] : found
+    problems = files && !Bearings::Report.failed?(found) ? found + Bearings::Writer.call(files, SITE) : found
     puts Bearings::Report.text(problems) if problems.any?
     puts Bearings::Report.failed?(problems) ? FAILED : "Built #{SITE}/"
   # The templates are the repo's ERB, run as Ruby: a typo saved in one raises, as a SyntaxError (a ScriptError) for
@@ -141,7 +141,7 @@ module Bearings::Rake
     return [nil, problems] unless input
 
     files, found = Bearings::Pipeline.call(input, outputs:, checks:)
-    [files, [*problems, *found]]
+    [files, problems + found]
   end
 
   # @rbs path: String
@@ -149,17 +149,17 @@ module Bearings::Rake
   # @rbs return: Hash[String, Time?]
   def listing(path, before)
     manifest, = manifest(path)
-    named = manifest ? [*source_paths(manifest), *watched(manifest.watch)] : [] #: Array[String]
-    listed = [*named, *assets(File.dirname(path), []).values.map(&:to_s)]
+    named = manifest ? source_paths(manifest) + watched(manifest.watch) : [] #: Array[String]
+    listed = named + assets(File.dirname(path), []).values.map(&:to_s)
     # The last listing's paths carry the images the guides use, which only a render finds, and while the manifest does
     # not parse they stand in for the paths it names; without them each would read as changed.
-    known = mtimes([*before.keys, *listed])
+    known = mtimes(before.keys + listed)
     # Finding the images the guides use renders every guide, so it waits for a change to a listed file, the only
     # thing that can change them.
     return known if !manifest || known == before
 
     site, = Bearings::Site.build(manifest:, files: sources(manifest), markdown: Bearings::Kramdown)
-    mtimes([*listed, *Bearings::Images.paths(site)])
+    mtimes(listed + Bearings::Images.paths(site))
   # A guide that fails to render still reads as changed, so the rebuild runs and prints why; a file deleted between
   # its stat calls falls back to the paths already stat'd.
   rescue StandardError
@@ -181,7 +181,7 @@ module Bearings::Rake
     return problems unless manifest
 
     site, built = Bearings::Site.build(manifest:, files: sources(manifest), markdown: Bearings::Kramdown)
-    [*built, *Bearings::Checks::ExternalLinks.call(site, http)]
+    built + Bearings::Checks::ExternalLinks.call(site, http)
   end
 
   # @rbs path: String
@@ -222,7 +222,7 @@ module Bearings::Rake
       readme:,
       readme_paths: readme_paths(readme)
     )
-    [input, [*built, *required.reject { |template| File.file?(template) }.map { |template| no_template(template) }]]
+    [input, built + required.reject { |template| File.file?(template) }.map { |template| no_template(template) }]
   end
 
   # @rbs path: String

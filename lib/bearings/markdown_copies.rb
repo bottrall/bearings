@@ -34,7 +34,7 @@ module Bearings::MarkdownCopies
   # @rbs document: Bearings::Documents::Document
   # @rbs return: Array[Integer]
   def fenced(document)
-    [*document.code_blocks, *document.diagrams].flat_map do |block|
+    (document.code_blocks + document.diagrams).flat_map do |block|
       (block.line..(block.line + block.code.lines.count + 1)).to_a
     end
   end

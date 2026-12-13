@@ -16,7 +16,7 @@ module Bearings::Checks::Images
     problems = site.pages.flat_map do |page|
       page.document.images.flat_map { |image| shown(page.source_path, image, images, limit_kb) }
     end.uniq
-    [*problems, *unused(watched, Bearings::Images.paths(site))]
+    problems + unused(watched, Bearings::Images.paths(site))
   end
 
   private
@@ -42,7 +42,9 @@ module Bearings::Checks::Images
   # @rbs used: Array[String]
   # @rbs return: Array[Bearings::Problem]
   def unused(watched, used)
-    (watched - used).select { |path| EXTENSIONS.include?(File.extname(path).downcase) }.map do |path|
+    (watched - used).filter_map do |path|
+      next unless EXTENSIONS.include?(File.extname(path).downcase)
+
       problem(
         level: :error,
         file: path,

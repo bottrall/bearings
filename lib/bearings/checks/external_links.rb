@@ -15,7 +15,7 @@ module Bearings::Checks::ExternalLinks
   # @rbs return: Array[Bearings::Problem]
   def call(site, http)
     found = site.pages.flat_map do |page|
-      page.document.links.filter { |link| EXTERNAL.match?(link.href) }.map { |link| [page.source_path, link] }
+      page.document.links.filter_map { |link| [page.source_path, link] if EXTERNAL.match?(link.href) }
     end #: Array[[String, Bearings::Documents::Link]]
     results = found.map { |_, link| link.href }.uniq.to_h { |url| [url, http.status(url)] }
     found.filter_map { |file, link| problem(file, link, results.fetch(link.href)) }
