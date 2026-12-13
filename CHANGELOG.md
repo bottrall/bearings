@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.5.0](https://github.com/bottrall/bearings/compare/v0.4.0...v0.5.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* switch on Bottrall/DataDefine and move the Document and Manifest records under modules ([#89](https://github.com/bottrall/bearings/issues/89))
+
+### Bug Fixes
+
+* switch on Bottrall/AmbientState with the rake tasks as bearings' entry point ([#86](https://github.com/bottrall/bearings/issues/86)) ([faba415](https://github.com/bottrall/bearings/commit/faba415b0b9cb5edba28943b53a56f2e90d78a3e))
+* switch on Bottrall/DataDefine and move the Document and Manifest records under modules ([#89](https://github.com/bottrall/bearings/issues/89)) ([8acedf4](https://github.com/bottrall/bearings/commit/8acedf4e9095ef0c9e749e9b6bfad48c370f9004))
+* switch on Bottrall/EnumeratorShapes and join arrays with + ([#83](https://github.com/bottrall/bearings/issues/83)) ([0bf0011](https://github.com/bottrall/bearings/commit/0bf0011d09e6e1b55ae1db824a2c3ee8b76897ee))
+* switch on Bottrall/NoComments and turn each comment into a test, a name or nothing ([#90](https://github.com/bottrall/bearings/issues/90)) ([b1d08eb](https://github.com/bottrall/bearings/commit/b1d08ebd910d0ba37c7d9d373a37c5c119044c82))
+* switch on Bottrall/RbsInlineForm and tag anonymous blocks with & ([#85](https://github.com/bottrall/bearings/issues/85)) ([b40de8f](https://github.com/bottrall/bearings/commit/b40de8fd0b0467a26cfda3c71c3bd6074faa5dce))
+* switch on Lint/SuppressedException without comments and say nil in the server's rescue ([#88](https://github.com/bottrall/bearings/issues/88)) ([34f47ed](https://github.com/bottrall/bearings/commit/34f47edf9418b5399f01dc3dc9c48b482a72fd27))
+* switch on Performance/SelectMap and use filter_map ([#84](https://github.com/bottrall/bearings/issues/84)) ([f0117ce](https://github.com/bottrall/bearings/commit/f0117ce45fe7526745df797d8e86297a921d866c))
+
 ## [0.4.0](https://github.com/bottrall/bearings/compare/v0.3.0...v0.4.0) (2026-11-28)
 
 
