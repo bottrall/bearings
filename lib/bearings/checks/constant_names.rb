@@ -77,7 +77,6 @@ module Bearings::Checks::ConstantNames
   # @rbs node: Prism::node
   # @rbs return: String?
   def path(node)
-    # A path with a dynamic part (`config::Agent`) or one the parser recovered (`Riffer::`) is not a name.
     node.slice[CONSTANT_PATH]
   end
 

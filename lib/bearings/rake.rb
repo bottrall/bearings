@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-# Zeitwerk ignores this file, so requiring it on its own loads the gem first.
 require 'bearings'
 require 'pathname'
 require 'rake'
@@ -101,9 +100,7 @@ module Bearings::Rake
   # @rbs lexers: Bearings::Kramdown::lexers
   # @rbs return: void
   def serve(path, outputs, server, watch, lexers)
-    # Each rebuild's report has to show as it happens, even when stdout is a pipe that would buffer it.
     $stdout.sync = true
-    # Listed before the first build, so an edit saved while it runs still counts as a change.
     changes = watch.call(->(before) { listing(path, before) })
     rebuild(path, outputs, lexers)
     server.call(SITE)
@@ -125,8 +122,6 @@ module Bearings::Rake
     problems = files && !Bearings::Report.failed?(found) ? found + Bearings::Writer.call(files, SITE) : found
     puts Bearings::Report.text(problems) if problems.any?
     puts Bearings::Report.failed?(problems) ? FAILED : "Built #{SITE}/"
-  # The templates are the repo's ERB, run as Ruby: a typo saved in one raises, as a SyntaxError (a ScriptError) for
-  # some, and the server has to outlive it.
   rescue StandardError, ScriptError => e
     puts "#{e.class}: #{e.message}", FAILED
   end
@@ -151,17 +146,11 @@ module Bearings::Rake
     manifest, = manifest(path)
     named = manifest ? source_paths(manifest) + watched(manifest.watch) : [] #: Array[String]
     listed = named + assets(File.dirname(path), []).values.map(&:to_s)
-    # The last listing's paths carry the images the guides use, which only a render finds, and while the manifest does
-    # not parse they stand in for the paths it names; without them each would read as changed.
     known = mtimes(before.keys + listed)
-    # Finding the images the guides use renders every guide, so it waits for a change to a listed file, the only
-    # thing that can change them.
     return known if !manifest || known == before
 
     site, = Bearings::Site.build(manifest:, files: sources(manifest), markdown: Bearings::Kramdown)
     mtimes(listed + Bearings::Images.paths(site))
-  # A guide that fails to render still reads as changed, so the rebuild runs and prints why; a file deleted between
-  # its stat calls falls back to the paths already stat'd.
   rescue StandardError
     known || before
   end
@@ -268,7 +257,6 @@ module Bearings::Rake
   # @rbs read: Array[String]
   # @rbs return: Hash[String, Pathname]
   def assets(dir, read)
-    # A manifest at the repo root would otherwise copy the last build into the next one.
     site = "#{File.expand_path(SITE)}/"
     files = (Dir.glob('**/*', base: dir) - read).map { |path| File.join(dir, path) }.select do |file|
       File.file?(file) && !File.expand_path(file).start_with?(site)
@@ -293,8 +281,6 @@ module Bearings::Rake
   # @rbs namespaces: Array[String]
   # @rbs return: Set[String]
   def declared(namespaces)
-    # Only a site that names its namespaces checks constants, so only it needs the rbs gem, and bearings/rbs is
-    # required here, by name, because Zeitwerk ignores it.
     return Set.new if namespaces.empty?
 
     require 'bearings/rbs'

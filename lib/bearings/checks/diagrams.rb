@@ -13,7 +13,6 @@ module Bearings::Checks::Diagrams
     stateDiagram stateDiagram-v2 timeline treemap treemap-beta xychart xychart-beta zenuml
   ].to_set.freeze #: Set[String]
   FRONTMATTER = /\A---[ \t]*\n.*?^---[ \t]*$/m #: Regexp
-  # Mermaid skips `%%` lines, comments and `%%{init: ...}%%` directives alike, so they may come before the type.
   TYPE = /^[ \t]*(?!%%)(\S+)/ #: Regexp
   ACC_TITLE = /^[ \t]*accTitle[ \t]*:/ #: Regexp
   EMPTY = [:error, 'has an empty diagram', 'write the diagram, or remove the fence'].freeze #: finding

@@ -24,6 +24,10 @@ module Bearings::Server
   # @rbs return: void
   def answer: (TCPSocket client, String root) -> void
 
+  # @rbs client: TCPSocket
+  # @rbs return: void
+  def drain_headers_so_closing_does_not_reset: (TCPSocket client) -> void
+
   # @rbs raw: String
   # @rbs return: String?
   def decode: (String raw) -> String?

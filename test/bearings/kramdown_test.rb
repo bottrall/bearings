@@ -30,7 +30,7 @@ describe Bearings::Kramdown do
       assert_equal ['overview'], document("# Overview\n\n## Overview\n").headings.map(&:id)
     end
 
-    it 'gives an item in a table the line of its row' do
+    it 'gives an item in a table the line of its row, since kramdown parses each cell alone, from line 1' do
       assert_equal [6], document("# Title\n\n| a |\n| - |\n| b |\n| [c](c.md) |\n").links.map(&:line)
     end
 
@@ -64,7 +64,7 @@ describe Bearings::Kramdown do
       assert_equal %w[a.md b.md], document(source).links.map(&:href)
     end
 
-    it 'leaves out a heading in a footnote definition' do
+    it 'leaves out a heading in a footnote definition, which GFM gives no id' do
       assert_empty document("# Title\n\nText[^1]\n\n[^1]: Note\n\n    ## Inner\n").headings
     end
 
@@ -200,7 +200,7 @@ describe Bearings::Kramdown do
       assert_equal fixture('sample.html'), sample.body
     end
 
-    it 'leaves a marked blockquote nested in another block as a blockquote' do
+    it 'leaves a marked blockquote nested in another block as is, since GitHub renders alerts only at the top' do
       assert_includes body("- > [!NOTE]\n  > Read this.\n"), '<blockquote>'
     end
 

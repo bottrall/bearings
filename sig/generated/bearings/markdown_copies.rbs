@@ -5,7 +5,6 @@ module Bearings::MarkdownCopies
 
   CODE_SPAN: Regexp
 
-  # A code span or an escaped bracket comes first so a link-shaped string inside one is matched, and kept, as written.
   INLINE: Regexp
 
   DEFINITION: Regexp

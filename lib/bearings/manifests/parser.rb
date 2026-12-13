@@ -238,7 +238,6 @@ module Bearings::Manifests::Parser
   def value(node)
     return unless node
 
-    # The same visitor Psych.safe_load uses, so the manifest can never build an arbitrary Ruby object.
     loader = Psych::ClassLoader::Restricted.new([], [])
     Psych::Visitors::NoAliasRuby.new(Psych::ScalarScanner.new(loader), loader).accept(node)
   end

@@ -9,7 +9,6 @@ target :lib do
 
   check 'lib'
 
-  # The gems' signatures, which bin/setup installs.
   collection_config 'rbs_collection.yaml'
 
   library 'erb'
@@ -22,7 +21,6 @@ target :lib do
   library 'openssl'
   library 'socket'
   library 'did_you_mean'
-  # The collection leaves out gems the Gemfile doesn't require, and rbs ships its own signatures.
   library 'rbs'
 
   configure_code_diagnostics(D::Ruby.all_error)

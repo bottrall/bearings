@@ -67,8 +67,8 @@ module Bearings::Pipeline
     end,
     lambda do |input, files|
       redirects = input.manifest.redirects
-      # Redirects.problems knows the stubs; passed in as pages, each would replace itself.
-      pages = files - Bearings::Redirects.files(redirects, input.site.details.url)
+      stubs = Bearings::Redirects.files(redirects, input.site.details.url)
+      pages = files - stubs
       Bearings::Redirects.problems(redirects, input.site, paths: pages.map(&:path), file: input.manifest_file)
     end,
     lambda do |input, files|

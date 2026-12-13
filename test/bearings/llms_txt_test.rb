@@ -151,6 +151,10 @@ describe Bearings::LlmsTxt do
       assert_equal Bearings::OutputFile.new(path: 'llms-full.txt', content:), file(site, 'llms-full.txt', full: true)
     end
 
+    it 'starts the next copy on its own line after a copy with no final newline' do
+      assert_includes file(site, 'llms-full.txt', full: true).content, "It is YAML.\n\n# Checks"
+    end
+
     it 'reports no problems' do
       assert_empty call(site).last
     end
