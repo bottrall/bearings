@@ -2,3 +2,15 @@
 module Bearings::Manifest::Parser
   extend Bearings::Manifest::Parser
 end
+
+# The psych signatures leave out Psych::Nodes, so a project that installs bearings resolves the type its
+# signatures name from this. sig/_private declares the methods bearings calls.
+module Psych
+  module Nodes
+    class Node
+    end
+
+    class Mapping < Node
+    end
+  end
+end

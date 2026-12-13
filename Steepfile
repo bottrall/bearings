@@ -18,7 +18,6 @@ target :lib do
   library 'fileutils'
   library 'psych'
   library 'prism'
-  library 'cgi-escape'
   library 'net-http'
   library 'openssl'
   library 'socket'
