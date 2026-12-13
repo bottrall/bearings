@@ -13,7 +13,7 @@
   <body>
     <header class="mast">
   <a class="brand" href="/">bearings</a>
-  <span class="ver">0.4.0</span>
+  <span class="ver">0.5.0</span>
   <nav class="links" aria-label="Site">
     <a href="/llms.txt">llms.txt</a>
     <a href="https://github.com/bottrall/bearings">GitHub</a>
@@ -302,7 +302,7 @@
   </tbody>
 </table>
 
-<p>Pages are compared by value, so <code>p == page</code> picks out the current page in a loop over <code>pages</code>.</p>
+<p>Each page is one object shared by <code>pages</code>, <code>groups</code> and <code>page</code>, so <code>p == page</code> picks out the current page in a loop over <code>pages</code>.</p>
 
 <h2 id="what-the-body-holds">What the body holds</h2>
 
