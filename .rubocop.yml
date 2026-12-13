@@ -26,5 +26,3 @@ Bottrall/NoComments:
   Enabled: false
 Bottrall/DataDefine:
   Enabled: false
-Lint/SuppressedException:
-  Enabled: false

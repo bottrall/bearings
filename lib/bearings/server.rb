@@ -57,6 +57,7 @@ module Bearings::Server
     client.write(response(request, root))
   rescue IOError, SystemCallError
     # The browser hung up first.
+    nil
   ensure
     client.close
   end
