@@ -40,7 +40,7 @@ module Bearings::Manifests::Parser
     document = Psych.parse(yaml)
     return problems([[1, 'the manifest is empty', nil]], file) unless document
 
-    root = document.root
+    root = document.children.fetch(0)
     unreadable = unreadable(root)
     issues = unreadable.empty? ? check(root) : unreadable
     issues.empty? ? build(root) : problems(issues, file)
@@ -253,6 +253,6 @@ module Bearings::Manifests::Parser
   # @rbs node: Psych::Nodes::Node
   # @rbs return: Integer
   def line(node)
-    node.start_line + 1
+    Integer(node.start_line) + 1
   end
 end
