@@ -60,7 +60,7 @@ module Bearings::Checks::Links
       next [] if shown.include?(number)
 
       attributes(line.gsub(Bearings::MarkdownCopies::CODE_SPAN, '')).map { |value| [value, number] }
-    end
+    end #: Array[located]
   end
 
   # @rbs html: String
@@ -87,7 +87,7 @@ module Bearings::Checks::Links
       next [] if Bearings::HtmlPages::WHOLE_GUIDE_LINK.match?(href)
 
       lines.map { |line| [from, href, page.source_path, line] }
-    end
+    end #: Array[reference]
   end
 
   # @rbs page: Bearings::Site::Page

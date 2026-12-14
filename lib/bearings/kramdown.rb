@@ -174,7 +174,7 @@ module Bearings::Kramdown
     lines = table.children.flat_map { |section| [nil, *section.children] }.drop(1)
     lines.each_with_index.flat_map do |row, offset|
       row ? located(row).map { |element, _| [element, table.options[:location] + offset] } : []
-    end
+    end #: Array[located]
   end
 
   # @rbs elements: Array[located]
