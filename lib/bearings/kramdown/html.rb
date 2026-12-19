@@ -2,7 +2,6 @@
 
 require 'kramdown/converter/syntax_highlighter/rouge'
 
-# rubocop:disable-next Bottrall/NoInheritance -- kramdown picks a block's lexer only in its converter's highlight_code
 class Bearings::Kramdown::Html < Kramdown::Converter::Html
   ROUGE = ::Kramdown::Converter::SyntaxHighlighter::Rouge #: singleton(::Kramdown::Converter::SyntaxHighlighter::Rouge)
 
