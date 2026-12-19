@@ -18,6 +18,10 @@ Bottrall/AmbientState:
   EntryPoints:
     - lib/bearings/rake.rb
 
+Bottrall/NoInheritance:
+  AllowedParents:
+    - Kramdown::Converter::Html
+
 Bottrall/NoMocking:
   OwnedNamespaces:
     - Bearings
