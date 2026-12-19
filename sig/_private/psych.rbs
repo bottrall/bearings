@@ -1,35 +1,5 @@
-# Psych's stdlib signatures leave out the node tree and the visitor that `Psych.safe_load` converts it with.
+# Psych's stdlib signatures leave out the loader, scanner and visitor that convert a node tree the way `Psych.safe_load` does.
 module Psych
-  def self.parse: (String yaml, ?filename: String?) -> (Psych::Nodes::Document | false)
-
-  def self.parse_stream: (String yaml, ?filename: String?) -> Psych::Nodes::Stream
-
-  module Nodes
-    class Node
-      def children: () -> Array[Psych::Nodes::Node]?
-
-      attr_reader start_line: Integer
-    end
-
-    class Document < Node
-      def root: () -> Psych::Nodes::Node
-    end
-
-    class Mapping < Node
-      def children: () -> Array[Psych::Nodes::Node]
-    end
-
-    class Sequence < Node
-      def children: () -> Array[Psych::Nodes::Node]
-    end
-
-    class Scalar < Node
-    end
-
-    class Stream < Node
-    end
-  end
-
   class ClassLoader
     class Restricted < ClassLoader
       def initialize: (Array[String] classes, Array[String] symbols) -> void
