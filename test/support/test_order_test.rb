@@ -72,27 +72,32 @@ describe TestOrder do
     end
   end
 
-  describe '.traced?' do
-    def traced?(test, &)
-      traced = []
-      TracePoint.new(:line) { |point| traced << TestOrder.traced?(test, point) }.enable(&)
-      traced.any?
+  describe '.reached' do
+    def reached(**event)
+      TestOrder.reached(
+        located,
+        path: "#{fixtures}/lib/test_order_example.rb",
+        method: :total,
+        receiver: TestOrderExample,
+        line: 7,
+        **event
+      )
     end
 
     it 'passes over a line in another file' do
-      refute traced?(located(source: 'lib/other.rb')) { TestOrderExample.total([1]) }
+      assert_empty reached(path: "#{fixtures}/lib/other.rb")
     end
 
     it 'passes over a line of another method' do
-      refute traced?(located(method_name: :count)) { TestOrderExample.total([1]) }
+      assert_empty reached(method: :count)
     end
 
     it 'passes over an instance call to a singleton method' do
-      refute traced?(located) { Object.new.extend(TestOrderExample).total([1]) }
+      assert_empty reached(receiver: Object.new.extend(TestOrderExample))
     end
 
-    it 'traces a line of the method' do
-      assert traced?(located) { TestOrderExample.total([1]) }
+    it 'reaches a line of the method' do
+      assert_equal [7], reached
     end
   end
 
@@ -136,6 +141,14 @@ describe TestOrder do
                  "line 3: returns 0 for no prices\n  line 5: adds them\n"
 
       assert_equal expected, report(reach(1, [3, 5], 'adds them'), reach(2, [3], 'returns 0 for no prices'))
+    end
+
+    it 'names an instance method with a hash' do
+      runs = [reach(1, [3, 5], 'adds them'), reach(2, [3], 'returns 0')].map do |test, lines|
+        [test.with(singleton: false), lines]
+      end
+
+      assert_includes report(*runs), 'by the furthest line of #total in lib/till.rb'
     end
 
     it 'passes over a method of the same name with an empty body' do
