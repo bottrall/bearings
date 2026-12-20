@@ -111,7 +111,7 @@ describe SigCheck do
     end
 
     it 'passes a block its tag types `(?) -> untyped`, as rbs-inline generated it' do
-      assert_empty untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &out: ? (?) -> untyped')
+      assert_empty untyped('def call: () ?{ (?) -> untyped } -> void', '@rbs &block: ? (?) -> untyped')
     end
 
     it 'passes a return tag beside an untyped block' do
