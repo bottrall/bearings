@@ -32,8 +32,9 @@ module TestOrder
     )
   end
 
-  def traced?(test, point)
-    point.path == test.source && point.method_id == test.method_name && point.self.is_a?(Module) == test.singleton
+  def reached(test, path:, method:, receiver:, line:)
+    traced = path == test.source && method == test.method_name && receiver.is_a?(Module) == test.singleton
+    traced ? [line] : []
   end
 
   def report(reached, sources, root)

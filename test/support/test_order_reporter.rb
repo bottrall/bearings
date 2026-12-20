@@ -14,7 +14,11 @@ class TestOrder::Reporter
     return unless test
 
     lines = @reached[test] = []
-    @trace = TracePoint.new(:line) { |point| lines << point.lineno if TestOrder.traced?(test, point) }
+    @trace = TracePoint.new(:line) do |point|
+      lines.concat(
+        TestOrder.reached(test, path: point.path, method: point.method_id, receiver: point.self, line: point.lineno)
+      )
+    end
     @trace.enable
   end
 
