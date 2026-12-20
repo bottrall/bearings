@@ -15,10 +15,12 @@ AllCops:
   TargetRubyVersion: 3.3
 
 Bottrall/AmbientState:
+  # The Rake tasks are bearings' entry point, so they read ENV and $stdout and pass them in.
   EntryPoints:
     - lib/bearings/rake.rb
 
 Bottrall/NoInheritance:
+  # kramdown takes a converter only as a subclass of its own; the HTML renderer extends it.
   AllowedParents:
     - Kramdown::Converter::Html
 
