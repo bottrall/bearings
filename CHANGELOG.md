@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.1](https://github.com/bottrall/bearings/compare/v0.5.0...v0.5.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* allow kramdown's HTML converter as a parent instead of disabling Bottrall/NoInheritance ([#96](https://github.com/bottrall/bearings/issues/96)) ([590f1b7](https://github.com/bottrall/bearings/commit/590f1b74866da46c02539e59eb2664dd5aff8796))
+* pass a block tagged as rbs-inline generates it and skip the return tag in rbs:lint_tags ([#100](https://github.com/bottrall/bearings/issues/100)) ([546fd1b](https://github.com/bottrall/bearings/commit/546fd1bcadf2c24e6dc8174278741ae03e1f86cc))
+
 ## [0.5.0](https://github.com/bottrall/bearings/compare/v0.4.0...v0.5.0) (2026-12-13)
 
 
