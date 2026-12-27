@@ -6,31 +6,17 @@ A themeless docs engine: plain markdown guides in, a checked static site and llm
 
 Everything runs through its `bin/` script, never a tool directly (`rake`, `rubocop`, `steep`).
 
-| Script                        | What it does                                                                    |
-| ----------------------------- | ------------------------------------------------------------------------------- |
-| `bin/setup`                   | Install dependencies on a fresh checkout                                        |
-| `bin/test [paths]`            | Run the tests; pass files to run only those                                     |
-| `bin/lint [--fix] [paths]`    | Check lint and formatting; `--fix` fixes what it can                            |
-| `bin/typecheck`               | Type-check the code                                                             |
-| `bin/generate [--watch]`      | Regenerate the generated files; `--watch` keeps them current                    |
-| `bin/build`                   | Build what the repo ships                                                       |
-| `bin/docs [--serve\|--check]` | Build the docs; `--serve` serves them, `--check` checks them                    |
-| `bin/check`                   | `bin/lint --fix`, `bin/typecheck`, `bin/test`: run before calling a change done |
-| `bin/ci`                      | Run exactly what CI runs, without fixes: run before pushing                     |
-
-## Layout
-
-- `lib/bearings.rb` is the entry point: it sets up Zeitwerk, which loads everything under `lib/bearings/`, so a file's path must match its constant's name (`lib/bearings/report.rb` is `Bearings::Report`). Never `require` a file in `lib/`.
-- Namespaces are compact (`module Bearings::Report`), except `lib/bearings/version.rb`, which the gemspec loads before anything else and the entry point `require_relative`s, and `module Bearings` itself where it holds a record owned by `Bearings` (`Bottrall/DataDefine` puts a record in its owner's body).
-- `test/` mirrors `lib/`: `test/bearings/report_test.rb` tests `lib/bearings/report.rb`. Fixtures go in `test/fixtures/<topic>/`.
-- `sig/generated/` holds the signatures `bin/generate` writes from `lib/`'s inline annotations, `sig/manual/` the hand-written ones, mirroring `lib/`, and `sig/_private/` stubs for gaps in other gems' signatures.
-- `docs/` holds bearings' own guides and `docs-site/` builds them with bearings: its manifest, and an example layout, landing page and stylesheet the gem never ships.
-- The gemspec ships `lib/`, `sig/`, `README.md`, `CHANGELOG.md` and `LICENSE`. `bin/build` fails when the gem leaves out a file in `lib/` or `sig/`, then installs the built gem into an empty `GEM_HOME` and loads every file.
-
-## Releasing
-
-- release-please keeps a release PR open that bumps `VERSION` in `lib/bearings/version.rb` and `Gemfile.lock`, and writes the `CHANGELOG.md` section, from the PR titles merged since the last release. Never edit the version or `CHANGELOG.md` by hand.
-- Merging the release PR tags the release, and `.github/workflows/release.yml` builds the gem in an unprivileged job, then publishes that file to RubyGems with trusted publishing from the `release` environment. It then calls `.github/workflows/docs.yml`, which deploys `_site/` to the `gh-pages` branch; run that workflow by hand to redeploy between releases.
+| Script                        | What it does                                                                                    |
+| ----------------------------- | ----------------------------------------------------------------------------------------------- |
+| `bin/setup`                   | Install dependencies on a fresh checkout                                                        |
+| `bin/test [paths]`            | Run the tests; pass files to run only those                                                     |
+| `bin/lint [--fix] [paths]`    | Check lint and formatting; `--fix` fixes what it can                                            |
+| `bin/typecheck`               | Type-check the code                                                                             |
+| `bin/generate [--watch]`      | Regenerate the generated files; `--watch` keeps them current                                    |
+| `bin/build`                   | Build what the repo ships                                                                       |
+| `bin/docs [--serve\|--check]` | Build the docs; `--serve` serves them, `--check` checks them                                    |
+| `bin/check`                   | `bin/lint --fix`, then `bin/typecheck` and `bin/test` at once: run before calling a change done |
+| `bin/ci`                      | Run exactly what CI runs, without fixes: run before pushing                                     |
 
 ## Code style
 
@@ -39,12 +25,14 @@ Everything runs through its `bin/` script, never a tool directly (`rake`, `ruboc
 - Write pure functions where possible; isolate side effects (I/O, DB, network) behind clear boundaries.
 - Use a class only when an instance has identity, lifecycle, or mutable state. Otherwise use a module of pure functions.
 - Don't use thrown exceptions for control flow: return an explicit result type, or follow the pattern this repo already uses. Reserve `throw` / `raise` for truly exceptional circumstances: programmer errors, unrecoverable state, framework-level boundaries.
-- Fit the code to the rule. When a lint rule or type check fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare, and put a comment beside it saying why.
+- Fit the code to the rule. When a lint rule or type check fails, restructure the code until it passes. A config exemption is only for code the rule is genuinely wrong about: keep it narrow and rare.
 - Ruby idioms: use `partition` rather than `any?` plus `reject`. Inline a single-use constant unless its name explains something. Extract a `let` once it has two users.
 
 ### Dependency injection
 
-Don't construct or reach for collaborators inside a function or class: accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations at the **application edge**: `main`, the entry point, a composition root. Take the field you read, not the record that holds it.
+Don't construct or reach for collaborators in a function or class body: accept them as constructor or function parameters, typed as the **smallest interface** that captures what the function actually uses (`Emailer` with a `send` method, not `SendgridEmailService` with its 40-method API). Wire concrete implementations in a parameter's default value, or at the **application edge**: `main`, the entry point, a composition root. Take the field you read, not the record that holds it.
+
+A default builds the real collaborator (`check_invite: CheckInvite.new`) or reads the setting (`origin: ENV.fetch('ORIGIN')`), so only a test with a fake has to pass one. Each call that uses a default builds a new instance, so when callers must share one, build it at the edge and pass it in.
 
 **Smell:** a long parameter list is a sign the unit does too much. Treat it as a question, not a limit: when you add a parameter to a list that's already long, or meet one, work out why it grew. Usually some parameters are only passed through to another call, different parts of the body use different groups of them, or callers always pass some together. Fix the cause: split the unit by responsibility, pass the collaborator that owns the passed-through values, or, if callers already treat a group as one thing, name it as a real concept. Never hide the count in a hash, a `Data` bag or `**options` that exists only to carry the parameters.
 
