@@ -22,6 +22,7 @@ target :lib do
   library 'socket'
   library 'did_you_mean'
   library 'rbs'
+  library 'tsort'
 
   configure_code_diagnostics(D::Ruby.all_error)
 end
